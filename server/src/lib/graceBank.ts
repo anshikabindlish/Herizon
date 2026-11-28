@@ -43,6 +43,8 @@ export interface GraceReply {
   supportLine?: string;
   /** What Grace will focus on next time (shown at the end of a session). */
   focusNext?: string;
+  /** Crisis safety reply: practice paused, support line only. */
+  crisis?: boolean;
 }
 
 export interface GraceRequest {

@@ -52,6 +52,15 @@ function TypingDots() {
 
 function ReplyCard({ c, reply, onSource }: { c: Companion; reply: CompanionReply; onSource: (r: NonNullable<CompanionReply['fromStory']>) => void }) {
   const story = reply.fromStory;
+  if (reply.crisis && reply.supportLine) {
+    // Crisis safety: only the support line, nothing else competing with it.
+    return (
+      <View style={[styles.reply, styles.crisis]} accessibilityRole="alert">
+        <Ionicons name="heart" size={20} color={colors.rose} />
+        <Text style={styles.crisisText}>{reply.supportLine}</Text>
+      </View>
+    );
+  }
   return (
     <View style={styles.reply}>
       {reply.offline && <Text style={styles.offline}>We couldn't reach {c.firstName}'s story just now, so here's a general tip while we reconnect.</Text>}
@@ -74,11 +83,13 @@ function ReplyCard({ c, reply, onSource }: { c: Companion; reply: CompanionReply
           </Pressable>
         </View>
       )}
+      {!!reply.generalTip.text && (
       <View style={{ gap: spacing.xs }}>
         <Text style={styles.label}>General tip</Text>
         <Text style={styles.tip}>{reply.generalTip.text}</Text>
         <Text style={type.caption}>From your AI companion</Text>
       </View>
+      )}
       {reply.supportLine && (
         <View style={styles.support}>
           <Ionicons name="heart-outline" size={16} color={colors.rose} />
@@ -261,6 +272,8 @@ const styles = StyleSheet.create({
     borderColor: colors.glassBorder,
   },
   offline: { fontFamily: fonts.body, fontSize: 13, color: colors.muted },
+  crisis: { borderColor: colors.rose, backgroundColor: 'rgba(243, 167, 191, 0.10)', flexDirection: 'row', gap: spacing.md, alignItems: 'flex-start' },
+  crisisText: { flex: 1, fontFamily: fonts.bodyMedium, fontSize: 16, lineHeight: 23, color: colors.text },
   label: { fontFamily: fonts.bodyMedium, fontSize: 11, letterSpacing: 1, textTransform: 'uppercase', color: colors.gold },
   quote: {
     padding: spacing.md,

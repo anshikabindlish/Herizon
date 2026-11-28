@@ -14,6 +14,7 @@ import type { AppActions } from '@/state/store';
 import type { PlanState, PlanTask, PlanWeek, ProfileState, StayReadyPace, Timeline } from '@/state/types';
 
 import { addDays, daysBetween, daysInMonth, monthKey, weekday, weekOfMonth } from './dates';
+import { hasDemand, skillPriority, type DemandMap } from './demand';
 import { recentWeakSpots, sessionsInMonth, type ProgressState, type Session, type SessionType, type Skill, type Sprint } from './progress';
 
 // ---------- Types ----------
@@ -227,6 +228,24 @@ export interface ReturnPlanOptions {
   timeline?: Timeline | null;
   /** Keep the week she's on (Meera is in week 3). Defaults to 1. */
   currentWeek?: number;
+  /** Market demand per skill (from free market signals): orders the Refresh tasks. */
+  demand?: DemandMap;
+}
+
+/**
+ * Order each Refresh-phase week by skill priority (demand x growth x room to grow), highest first.
+ * Tasks without a skill keep their order after them. Deterministic; ids don't change, so done
+ * flags are kept.
+ */
+export function orderRefreshTasks(weeks: CoachWeek[], progress: ProgressState, demand: DemandMap | undefined): CoachWeek[] {
+  if (!hasDemand(demand)) return weeks;
+  const level = (id: string) => progress.skills.find((s) => s.id === id)?.level ?? 50;
+  const prio = (t: CoachTask) => (t.skillId ? skillPriority({ id: t.skillId, level: level(t.skillId) }, demand) : -1);
+  return weeks.map((w) =>
+    w.phase !== 'Refresh'
+      ? w
+      : { ...w, tasks: w.tasks.map((t, i) => ({ t, i })).sort((a, b) => prio(b.t) - prio(a.t) || a.i - b.i).map((x) => x.t) },
+  );
 }
 
 /**
@@ -259,7 +278,7 @@ export function buildReturnPlan(progress: ProgressState, opts: ReturnPlanOptions
       });
     }
   });
-  return { mode: 'return', weeks, currentWeek };
+  return { mode: 'return', weeks: orderRefreshTasks(weeks, progress, opts.demand), currentWeek };
 }
 
 // ---------- Stay-ready plan (on break) ----------
@@ -358,11 +377,17 @@ function lastPractised(progress: ProgressState, type: SessionType): string {
   return '';
 }
 
-function pickRefreshSkill(progress: ProgressState, date: string): Skill | null {
+function pickRefreshSkill(progress: ProgressState, date: string, demand?: DemandMap): Skill | null {
   const weak = recentWeakSpots(progress, date).map((w) => w.label.toLowerCase());
   const pool = progress.skills.filter((s) => !s.alreadyRefreshed);
   const candidates = pool.length ? pool : progress.skills;
   if (!candidates.length) return null;
+  const isWeak = (s: Skill) => weak.some((w) => w.includes(s.name.toLowerCase()));
+  if (hasDemand(demand)) {
+    // Market-aware: highest priority first; a recent weak spot counts 1.5x.
+    const score = (s: Skill) => skillPriority(s, demand) * (isWeak(s) ? 1.5 : 1);
+    return [...candidates].sort((a, b) => score(b) - score(a) || a.name.localeCompare(b.name))[0];
+  }
   const priority = (s: Skill) => s.level - (weak.some((w) => w.includes(s.name.toLowerCase())) ? 20 : 0);
   return [...candidates].sort((a, b) => priority(a) - priority(b) || a.name.localeCompare(b.name))[0];
 }
@@ -371,7 +396,13 @@ function pickRefreshSkill(progress: ProgressState, date: string): Skill | null {
  * Pick today's 3 tasks: a 10-minute refresh, a gap-story or question rep, and one plan task.
  * On break a session day is 3 x 5 minutes (one 15-min session); off-pace days ask only for an optional log.
  */
-export function buildToday(plan: PlanState, progress: ProgressState, date: string, pace: StayReadyPace | null = null): TodayResult {
+export function buildToday(
+  plan: PlanState,
+  progress: ProgressState,
+  date: string,
+  pace: StayReadyPace | null = null,
+  demand?: DemandMap,
+): TodayResult {
   const prev = asCoachTasks(plan.today);
   const prevDate = prev[0]?.date;
   if (prevDate === date) return { today: prev, rolledOver: 0, notice: null };
@@ -397,7 +428,7 @@ export function buildToday(plan: PlanState, progress: ProgressState, date: strin
   }
 
   // 1. Refresh: lowest skill, pulled forward by recent weak spots.
-  const sk = pickRefreshSkill(progress, date);
+  const sk = pickRefreshSkill(progress, date, demand);
   const refreshMinutes = onBreak ? 5 : 10;
   today.push({
     id: `${date}:refresh`,
@@ -577,9 +608,10 @@ export function refreshToday(
   date: string,
   pace: StayReadyPace | null,
   practised?: SessionType,
+  demand?: DemandMap,
 ): CoachTask[] {
   const prev = asCoachTasks(plan.today).filter((t) => t.date === date);
-  const fresh = buildToday({ ...plan, today: [] }, progress, date, pace).today;
+  const fresh = buildToday({ ...plan, today: [] }, progress, date, pace, demand).today;
   return fresh.map((t) => {
     const kept = prev.find((p) => p.done && (p.id === t.id || (p.slot === t.slot && p.slot !== 'sprint')));
     if (kept) return kept;
@@ -599,7 +631,13 @@ export function planNeedsRebuild(plan: PlanState, profile: ProfileState, date: s
 }
 
 /** Build the right plan for her gap status, plus Today and this month's keep-warm count. */
-export function buildPlan(profile: ProfileState, progress: ProgressState, existing: PlanState, date: string): PlanState & { notice: string | null; rolledOver: number } {
+export function buildPlan(
+  profile: ProfileState,
+  progress: ProgressState,
+  existing: PlanState,
+  date: string,
+  demand?: DemandMap,
+): PlanState & { notice: string | null; rolledOver: number } {
   const base =
     profile.gapStatus === 'onBreak'
       ? buildStayReadyPlan(progress, profile.stayReadyPace, date)
@@ -607,6 +645,7 @@ export function buildPlan(profile: ProfileState, progress: ProgressState, existi
           timeline: profile.timeline,
           // Keep her week (Meera: week 3) unless she is just coming over from a stay-ready plan.
           currentWeek: asCoachWeeks(existing.weeks)[0]?.phase === 'Stay ready' ? 1 : existing.currentWeek || 1,
+          demand,
         });
   const plan: PlanState = {
     ...base,
@@ -615,7 +654,7 @@ export function buildPlan(profile: ProfileState, progress: ProgressState, existi
   };
   // A rebuild on the same day replaces that day's tasks; tasks from an earlier day can roll forward.
   const prior = asCoachTasks(existing.today)[0]?.date === date ? [] : existing.today;
-  const t = buildToday({ ...plan, today: prior }, progress, date, profile.stayReadyPace);
+  const t = buildToday({ ...plan, today: prior }, progress, date, profile.stayReadyPace, demand);
   return { ...plan, today: t.today, notice: t.notice, rolledOver: t.rolledOver };
 }
 
