@@ -11,7 +11,7 @@ export function GlassTabBar({ state, descriptors, emitter, navigateToTab }: Bott
   return (
     <View pointerEvents="box-none" style={[styles.wrap, { bottom: Math.max(insets.bottom, spacing.md) }]}>
       <View style={styles.bar}>
-        {Platform.OS !== 'android' && <BlurView intensity={40} tint="dark" style={StyleSheet.absoluteFill} />}
+        {Platform.OS === 'ios' && <BlurView intensity={40} tint="dark" style={StyleSheet.absoluteFill} />}
         <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.fill]} />
         {state.routes.map((route, index) => {
           const { options } = descriptors[route.key];
@@ -53,7 +53,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     paddingVertical: spacing.sm + 2,
     paddingHorizontal: spacing.xs,
-    backgroundColor: Platform.OS === 'android' ? 'rgba(32, 18, 44, 0.92)' : 'transparent',
+    backgroundColor: Platform.OS === 'ios' ? 'transparent' : 'rgba(26, 20, 46, 0.9)',
   },
   fill: { backgroundColor: 'rgba(18, 14, 34, 0.45)' },
   item: { flex: 1, alignItems: 'center', gap: 5, paddingVertical: spacing.xs },

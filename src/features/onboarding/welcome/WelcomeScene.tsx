@@ -1,9 +1,9 @@
 /**
- * Welcome scene: stars, horizon sphere, horizon line + glint, AR floor grid, rising motes and
+ * Welcome scene: stars, a glowing lotus, horizon line + glint, AR floor grid, rising motes and
  * three frosted chips at different depths. Tilts with the pointer (web) or a drag (phone).
  *
  * Budget (Expo Go, 60fps): everything reads one clock + one tilt on the UI thread.
- * Animated nodes: 12 meridians, 6 grid lines, 3 star layers, 8 motes, 3 chips, glint, sphere,
+ * Animated nodes: 10 lotus petals, 6 grid lines, 3 star layers, 8 motes, 3 chips, glint, sphere,
  * core, 4 parallax layers + the scene: ~40.
  */
 import { LinearGradient } from 'expo-linear-gradient';
@@ -13,9 +13,9 @@ import Animated, { useAnimatedProps, useAnimatedStyle, type SharedValue } from '
 import Svg, { Circle, Defs, Ellipse, Line, LinearGradient as SvgLinearGradient, RadialGradient, Stop } from 'react-native-svg';
 
 import { GlassCard } from '@/components/ui';
-import { colors, radius, spacing, type } from '@/theme';
+import { colors, fonts, radius, spacing, type } from '@/theme';
 
-import { HorizonSphere } from './HorizonSphere';
+import { LotusBloom } from './LotusBloom';
 import { cycle, wave, type Tilt } from './motion';
 
 const AnimatedLine = Animated.createAnimatedComponent(Line);
@@ -50,9 +50,9 @@ const MOTES = Array.from({ length: 8 }, (_, i) => ({
 const STAR_PERIODS = [3, 4, 5];
 
 const CHIPS = [
-  { label: 'Your skills, recognised', depth: 0.3, scale: 0.9, opacity: 0.75, bob: 5, pos: { top: 0.06, left: 0.02 } },
-  { label: 'Stories from women like you', depth: 1, scale: 1.05, opacity: 1, bob: 6, pos: { top: 0.44, right: 0.0 } },
-  { label: 'Offers on your terms', depth: 0.6, scale: 0.97, opacity: 0.88, bob: 4, pos: { top: 0.6, left: 0.04 } },
+  { label: 'Your skills, recognised', depth: 0.3, scale: 0.9, opacity: 0.75, bob: 5, pos: { top: 0.02, left: 0.02 } },
+  { label: 'Stories from women like you', depth: 1, scale: 1.05, opacity: 1, bob: 6, pos: { top: 0.15, right: 0.0 } },
+  { label: 'Offers on your terms', depth: 0.6, scale: 0.97, opacity: 0.88, bob: 4, pos: { top: 0.28, left: 0.04 } },
 ] as const;
 
 interface LayerProps {
@@ -213,7 +213,7 @@ function DepthChip({ chip, w, h, tilt, clock }: { chip: (typeof CHIPS)[number]; 
       <GlassCard padded={false} intensity={20 + chip.depth * 20} strong={chip.depth > 0.9} style={styles.chipCard}>
         <View style={styles.chipInner}>
           <View style={[styles.chipDot, { backgroundColor: chip.depth > 0.9 ? colors.rose : colors.gold }]} />
-          <Text style={type.label}>{chip.label}</Text>
+          <Text style={styles.chipLabel}>{chip.label}</Text>
         </View>
       </GlassCard>
     </Animated.View>
@@ -238,11 +238,11 @@ export function WelcomeScene({ clock, tilt }: Props) {
 
   const { w, h } = size;
   const horizonY = h * HORIZON;
-  const sphere = Math.max(120, Math.min(230, w * 0.6, h * 0.62));
-  const sphereTop = horizonY - sphere - 6;
+  const sphere = Math.max(150, Math.min(300, w * 0.78, h * 0.6));
+  const sphereTop = horizonY - sphere * 0.8 - 2; // the lotus's base sits on the horizon line
 
   const sway = useAnimatedStyle(() => ({
-    transform: [{ translateY: 6 * wave(clock.value, 8) }, { rotateZ: `${4 * wave(clock.value, 8, 0.25)}deg` }],
+    transform: [{ translateY: 4 * wave(clock.value, 8) }, { rotateZ: `${2 * wave(clock.value, 8, 0.25)}deg` }],
   }));
 
   return (
@@ -251,7 +251,7 @@ export function WelcomeScene({ clock, tilt }: Props) {
       onLayout={onLayout}
       accessible
       accessibilityRole="image"
-      accessibilityLabel="A glowing horizon sphere. Your skills, recognised. Stories from women like you. Offers on your terms."
+      accessibilityLabel="A glowing lotus on the horizon. Your skills, recognised. Stories from women like you. Offers on your terms."
       {...tilt.handlers}
     >
       {w > 0 && (
@@ -270,7 +270,7 @@ export function WelcomeScene({ clock, tilt }: Props) {
 
           <Parallax tilt={tilt} depth={0.5}>
             <Animated.View style={[{ position: 'absolute', top: sphereTop, left: (w - sphere) / 2 }, sway]}>
-              <HorizonSphere size={sphere} clock={clock} />
+              <LotusBloom size={sphere} clock={clock} />
             </Animated.View>
           </Parallax>
 
@@ -298,6 +298,7 @@ const styles = StyleSheet.create({
   mote: { position: 'absolute' },
   chip: { position: 'absolute', marginHorizontal: spacing.lg },
   chipCard: { borderRadius: radius.pill },
-  chipInner: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
-  chipDot: { width: 6, height: 6, borderRadius: 3 },
+  chipInner: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm + 2 },
+  chipDot: { width: 7, height: 7, borderRadius: 4 },
+  chipLabel: { fontFamily: fonts.script, fontSize: 21, lineHeight: 26, color: colors.text },
 });
