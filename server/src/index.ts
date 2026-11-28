@@ -6,6 +6,7 @@ import { companion } from './routes/companion.js';
 import { coach } from './routes/coach.js';
 import { worth } from './routes/worth.js';
 import { market } from './routes/market.js';
+import { opportunities } from './routes/opportunities.js';
 import { MODEL } from './lib/gemini.js';
 
 const PORT = Number(process.env.PORT) || 8787;
@@ -20,6 +21,7 @@ app.use('/api/companion', companion);
 app.use('/api/coach', coach);
 app.use('/api/worth', worth);
 app.use('/api/market', market);
+app.use('/api/opportunities', opportunities);
 app.use((_req, res) => res.status(404).json({ error: 'Not found' }));
 
 const onError: ErrorRequestHandler = (err, _req, res, _next) => {
