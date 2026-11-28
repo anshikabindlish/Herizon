@@ -86,7 +86,7 @@ export function NotificationSettings() {
             <Switch
               value={n.paused}
               onValueChange={(paused) => setNotifications({ paused })}
-              trackColor={{ true: colors.gold, false: 'rgba(246,238,247,0.2)' }}
+              trackColor={{ true: colors.gold, false: 'rgba(244, 236, 230,0.2)' }}
               thumbColor={colors.text}
               {...({ activeThumbColor: colors.text } as object)}
               accessibilityLabel="Pause notifications"
@@ -149,7 +149,7 @@ const styles = StyleSheet.create({
   upDay: { width: 74, fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.gold, marginTop: 2 },
   upTitle: { fontFamily: fonts.bodySemiBold, fontSize: 14, color: colors.text },
   upBody: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.muted },
-  preview: { borderColor: 'rgba(232, 201, 160, 0.4)' },
+  preview: { borderColor: 'rgba(245, 168, 119, 0.4)' },
   previewApp: { fontFamily: fonts.bodyMedium, fontSize: 11, color: colors.muted, letterSpacing: 0.4 },
   previewTitle: { fontFamily: fonts.bodySemiBold, fontSize: 15, color: colors.text, marginTop: 4 },
   previewBody: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.text, marginTop: 2 },

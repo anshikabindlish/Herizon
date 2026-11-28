@@ -154,7 +154,7 @@ const styles = StyleSheet.create({
     borderRadius: 9,
     borderWidth: 1,
     borderColor: colors.glassBorder,
-    backgroundColor: 'rgba(246, 238, 247, 0.04)',
+    backgroundColor: 'rgba(244, 236, 230, 0.04)',
     overflow: 'hidden',
     justifyContent: 'flex-end',
   },

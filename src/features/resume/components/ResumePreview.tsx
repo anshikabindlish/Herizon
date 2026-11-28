@@ -73,7 +73,7 @@ export function ResumePreview({ model }: { model: ResumeModel }) {
 
 const styles = StyleSheet.create({
   stage: { paddingVertical: spacing.lg, alignItems: 'center' },
-  floor: { position: 'absolute', bottom: 0, height: 26, width: '80%', borderRadius: 999, backgroundColor: 'rgba(232, 201, 160, 0.35)' },
+  floor: { position: 'absolute', bottom: 0, height: 26, width: '80%', borderRadius: 999, backgroundColor: 'rgba(245, 168, 119, 0.35)' },
   paper: {
     width: '100%',
     maxWidth: 380,

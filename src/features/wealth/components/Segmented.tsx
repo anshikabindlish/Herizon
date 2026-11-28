@@ -39,10 +39,10 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     borderWidth: 1,
     borderColor: colors.glassBorder,
-    backgroundColor: 'rgba(20, 11, 28, 0.45)',
+    backgroundColor: 'rgba(18, 14, 34, 0.45)',
   },
   item: { flex: 1, paddingVertical: spacing.sm + 2, borderRadius: radius.pill, alignItems: 'center' },
-  active: { backgroundColor: 'rgba(232, 201, 160, 0.18)', borderWidth: 1, borderColor: 'rgba(232, 201, 160, 0.5)' },
+  active: { backgroundColor: 'rgba(245, 168, 119, 0.18)', borderWidth: 1, borderColor: 'rgba(245, 168, 119, 0.5)' },
   label: { fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.muted },
   labelActive: { color: colors.goldLight },
 });

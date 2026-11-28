@@ -117,7 +117,7 @@ const styles = StyleSheet.create({
   eyebrow: { fontFamily: fonts.bodyMedium, fontSize: 12, letterSpacing: 1.2, textTransform: 'uppercase', color: colors.gold },
   settings: { fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.gold },
   sub: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.muted },
-  locked: { borderRadius: 14, borderWidth: 1, borderColor: 'rgba(243,167,191,0.35)', padding: spacing.md, backgroundColor: 'rgba(243,167,191,0.06)' },
+  locked: { borderRadius: 14, borderWidth: 1, borderColor: 'rgba(233, 161, 180,0.35)', padding: spacing.md, backgroundColor: 'rgba(233, 161, 180,0.06)' },
   lockTitle: { fontFamily: fonts.bodySemiBold, fontSize: 14, color: colors.rose },
   lockBody: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.text, marginTop: 2 },
   result: { fontFamily: fonts.body, fontSize: 13, lineHeight: 19, color: colors.text },

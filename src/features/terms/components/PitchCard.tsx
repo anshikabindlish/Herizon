@@ -114,17 +114,17 @@ export function PitchCard({ pitch, myTerms, rank, isNew, disabled, onRespond }: 
 }
 
 const styles = StyleSheet.create({
-  newCard: { borderColor: 'rgba(232, 201, 160, 0.6)' },
+  newCard: { borderColor: 'rgba(245, 168, 119, 0.6)' },
   head: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
   employer: { fontFamily: fonts.serif, fontSize: 26, color: colors.text },
   role: { fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.muted },
-  rank: { fontFamily: fonts.serif, fontSize: 22, color: 'rgba(232, 201, 160, 0.6)' },
-  newBadge: { borderRadius: radius.pill, backgroundColor: 'rgba(232, 201, 160, 0.2)', borderWidth: 1, borderColor: colors.gold, paddingHorizontal: spacing.sm + 2, paddingVertical: 3 },
+  rank: { fontFamily: fonts.serif, fontSize: 22, color: 'rgba(245, 168, 119, 0.6)' },
+  newBadge: { borderRadius: radius.pill, backgroundColor: 'rgba(245, 168, 119, 0.2)', borderWidth: 1, borderColor: colors.gold, paddingHorizontal: spacing.sm + 2, paddingVertical: 3 },
   newText: { fontFamily: fonts.bodySemiBold, fontSize: 12, color: colors.goldLight },
   matchRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: spacing.md },
   match: { fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.text },
   dots: { flexDirection: 'row', gap: 4 },
-  dot: { width: 10, height: 10, borderRadius: 5, borderWidth: 1, borderColor: 'rgba(232,201,160,0.5)' },
+  dot: { width: 10, height: 10, borderRadius: 5, borderWidth: 1, borderColor: 'rgba(245, 168, 119,0.5)' },
   dotMet: { backgroundColor: colors.gold, borderColor: colors.gold },
   why: { fontFamily: fonts.body, fontSize: 14, lineHeight: 21, color: colors.text, marginTop: spacing.md },
   toggle: { alignSelf: 'flex-start', paddingVertical: spacing.sm, marginTop: spacing.xs },

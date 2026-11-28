@@ -103,7 +103,7 @@ const styles = StyleSheet.create({
     right: 0,
     top: TOP + POS,
     borderTopWidth: 1,
-    borderColor: 'rgba(246, 238, 247, 0.22)',
+    borderColor: 'rgba(244, 236, 230, 0.22)',
     borderStyle: 'dashed',
   },
   value: { fontFamily: fonts.bodySemiBold, fontSize: 14, color: colors.text, marginTop: spacing.xs },

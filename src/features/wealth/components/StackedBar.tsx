@@ -35,7 +35,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     borderRadius: radius.pill,
     overflow: 'hidden',
-    backgroundColor: 'rgba(246, 238, 247, 0.06)',
+    backgroundColor: 'rgba(244, 236, 230, 0.06)',
   },
-  seg: { height: '100%', borderRightWidth: 1, borderColor: 'rgba(20, 11, 28, 0.6)' },
+  seg: { height: '100%', borderRightWidth: 1, borderColor: 'rgba(18, 14, 34, 0.6)' },
 });

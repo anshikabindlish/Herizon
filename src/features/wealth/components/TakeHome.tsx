@@ -105,7 +105,7 @@ const styles = StyleSheet.create({
   swatch: { width: 10, height: 10, borderRadius: 3 },
   lineLabel: { flex: 1, fontFamily: fonts.body, fontSize: 14, color: colors.muted },
   lineValue: { fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.text },
-  callout: { borderColor: 'rgba(243, 167, 191, 0.35)' },
+  callout: { borderColor: 'rgba(233, 161, 180, 0.35)' },
   calloutTitle: { fontFamily: fonts.bodySemiBold, fontSize: 14, color: colors.rose, marginBottom: spacing.xs },
   calloutBody: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.text },
 });

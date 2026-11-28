@@ -7,7 +7,7 @@
  */
 import { createClient } from '@base44/sdk';
 import * as ExpoCrypto from 'expo-crypto';
-import { Platform } from 'react-native';
+import { LogBox, Platform } from 'react-native';
 
 import { MOCK_OPPORTUNITIES, MOCK_PITCHES } from '../features/terms/mocks';
 import type {
@@ -34,10 +34,14 @@ if (Platform.OS !== 'web') {
   }
 }
 
+// The SDK logs every failed request with console.error in development, which Expo shows as a red
+// toast over the app. Our helpers already fall back to mocks quietly, so hide those two log lines.
+LogBox.ignoreLogs(['[Base44 SDK Error]', 'Error data:']);
+
 function makeClient() {
   if (!BASE44_APP_ID) return null;
   try {
-    return createClient({ appId: BASE44_APP_ID, requiresAuth: false });
+    return createClient({ appId: BASE44_APP_ID, requiresAuth: false, analytics: { enabled: false } }) // private by default: no SDK analytics;
   } catch (err) {
     if (__DEV__) console.warn('[base44] client unavailable, using mocks:', err);
     return null;
