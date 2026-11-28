@@ -8,7 +8,9 @@
  */
 import { LinearGradient } from 'expo-linear-gradient';
 import { useState, type ReactNode } from 'react';
-import { StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
+import { Platform, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
+
+const IS_WEB = Platform.OS === 'web';
 import Animated, { useAnimatedProps, useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 import Svg, { Circle, Defs, Ellipse, Line, LinearGradient as SvgLinearGradient, RadialGradient, Stop } from 'react-native-svg';
 
@@ -232,9 +234,13 @@ export function WelcomeScene({ clock, tilt }: Props) {
     if (width !== size.w || height !== size.h) setSize({ w: width, h: height });
   };
 
-  const sceneStyle = useAnimatedStyle(() => ({
-    transform: [{ perspective: 900 }, { rotateX: `${-tilt.y.value * 8}deg` }, { rotateY: `${tilt.x.value * 10}deg` }],
-  }));
+  // Web: a gentle 2D drift instead of a 3D tilt. A 3D-tilted scene full of layers made Chrome
+  // drop GPU tiles (the page flashed blank) on large screens. Phones keep the 3D tilt.
+  const sceneStyle = useAnimatedStyle(() =>
+    IS_WEB
+      ? { transform: [{ translateX: tilt.x.value * 6 }, { translateY: tilt.y.value * 4 }] }
+      : { transform: [{ perspective: 900 }, { rotateX: `${-tilt.y.value * 8}deg` }, { rotateY: `${tilt.x.value * 10}deg` }] },
+  );
 
   const { w, h } = size;
   const horizonY = h * HORIZON;
