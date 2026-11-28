@@ -1,6 +1,4 @@
-/** Owner: Anshika. Must handle gapStatus 'returning' and 'onBreak'. */
-import { Placeholder } from '@/components/ui';
+/** Owner: Anshika. Screen 6: Resume relaunch (returning) / Living resume draft (onBreak). */
+import { ResumeScreen } from '@/features/resume';
 
-export default function ResumeScreen() {
-  return <Placeholder title="Resume relaunch" owner="Anshika" file="app/worth/resume.tsx" showBack />;
-}
+export default ResumeScreen;
