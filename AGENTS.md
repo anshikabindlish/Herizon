@@ -47,6 +47,12 @@ Expo changes every SDK. Check the versioned docs (https://docs.expo.dev/versions
 * `src/state/store.ts`: `useAppStore`, `useProfile`, `useGapStatus`, `usePlan`, `useWealth`, `useTerms`, `useNotifications`, `useActions` (`setGapStatus`, `switchToReturning`, `resetDemo('meera' | 'meeraOnBreak' | 'blank')`, setters).
 * `src/lib/base44.ts`: `base44` client (null if no app id) and `listEntity(name, mock)`.
 
+## Environment variables (`.env`, copy from `.env.example`)
+
+* `EXPO_PUBLIC_API_URL`: our Gemini proxy in `server/` (default `http://localhost:8787`). On a phone, `localhost` is the phone itself, so use your laptop's LAN IP or a tunnel URL.
+* `EXPO_PUBLIC_BASE44_APP_ID`: the Base44 employer app id (from the editor URL). Empty means Base44 calls use mock data.
+* `EXPO_PUBLIC_*` values are baked in at bundle time: restart `npx expo start` (add `-c` if they don't update). Never put secrets in them; the Gemini key lives only in `server/.env`. Both `.env` files are git-ignored.
+
 ## Git workflow
 
 One branch per person (`anshika`, `ishika`, `reva`). Commit small and often, pull `main` often, merge to `main` via PR. Because nobody edits anyone else's folders, merges should never conflict; if one does, it touched a shared file, so ask Anshika.
