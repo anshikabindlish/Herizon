@@ -4,15 +4,23 @@ import { fileURLToPath } from 'node:url';
 
 const DATA_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../data/companions');
 const ID_RE = /^[a-z0-9-]{1,64}$/;
+const DIRECT_QUOTE_RE = /\(in her words\)/i;
 
 export interface Chunk {
+  /** Slug of the "## " heading, e.g. "the-fear". */
   id: string;
+  heading: string;
+  /** Section body exactly as it appears in the transcript file (no heading). */
   text: string;
+  /** True only for sections whose heading is marked "(in her words)". */
+  isDirectQuote: boolean;
 }
 
 export interface Transcript {
   companionId: string;
   isPlaceholder: boolean;
+  /** The whole file, verbatim, for exact-substring checks. */
+  raw: string;
   chunks: Chunk[];
 }
 
@@ -29,36 +37,34 @@ export async function loadTranscript(companionId: string): Promise<Transcript | 
   } catch {
     return null;
   }
-  const body = raw.trim();
-  const isPlaceholder = body === '' || /^\[PLACEHOLDER\b/i.test(body);
-  return { companionId, isPlaceholder, chunks: isPlaceholder ? [] : chunkText(body) };
+  const isPlaceholder = raw.trim() === '' || /^\[PLACEHOLDER\b/i.test(raw.trim());
+  return { companionId, isPlaceholder, raw, chunks: isPlaceholder ? [] : chunkSections(raw) };
 }
 
-/**
- * Paragraph-aware chunking: pack paragraphs up to ~700 chars, carrying the last
- * paragraph over as overlap so an answer split across a boundary is still findable.
- */
-export function chunkText(text: string, maxChars = 700): Chunk[] {
-  const paras = text
-    .split(/\n\s*\n/)
-    .map((p) => p.replace(/\s+/g, ' ').trim())
-    .filter(Boolean);
+export function slugify(heading: string): string {
+  return heading
+    .toLowerCase()
+    .replace(/[’']/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
 
-  const chunks: string[] = [];
-  let current: string[] = [];
-  let len = 0;
-  for (const p of paras) {
-    if (len + p.length > maxChars && current.length) {
-      chunks.push(current.join('\n\n'));
-      const overlap = current[current.length - 1];
-      current = overlap.length < maxChars / 2 ? [overlap] : [];
-      len = current.reduce((n, s) => n + s.length, 0);
-    }
-    current.push(p);
-    len += p.length;
+/** One chunk per "## " section. Text before the first "## " (title, source note) is not a chunk. */
+export function chunkSections(raw: string): Chunk[] {
+  const chunks: Chunk[] = [];
+  const seen = new Map<string, number>();
+  for (const part of raw.split(/^## /m).slice(1)) {
+    const nl = part.indexOf('\n');
+    const heading = (nl < 0 ? part : part.slice(0, nl)).trim();
+    const text = (nl < 0 ? '' : part.slice(nl + 1)).trim();
+    if (!heading || !text) continue;
+    let id = slugify(heading) || 'section';
+    const n = seen.get(id) ?? 0;
+    seen.set(id, n + 1);
+    if (n) id = `${id}-${n + 1}`;
+    chunks.push({ id, heading, text, isDirectQuote: DIRECT_QUOTE_RE.test(heading) });
   }
-  if (current.length) chunks.push(current.join('\n\n'));
-  return chunks.map((t, i) => ({ id: `c${i}`, text: t }));
+  return chunks;
 }
 
 const STOPWORDS = new Set(
@@ -75,13 +81,13 @@ function tokenize(s: string): string[] {
     .filter((t) => t.length > 2);
 }
 
-/** BM25 keyword scoring over chunks. Returns top-k chunks with score > 0. */
+/** BM25 keyword scoring over sections (heading + body). Returns top-k chunks with score > 0. */
 export function retrieve(chunks: Chunk[], query: string, k = 3): (Chunk & { score: number })[] {
   if (!chunks.length) return [];
   const qTerms = [...new Set(tokenize(query))];
   if (!qTerms.length) return [];
 
-  const docs = chunks.map((c) => tokenize(c.text));
+  const docs = chunks.map((c) => tokenize(`${c.heading.replace(DIRECT_QUOTE_RE, '')}\n${c.text}`));
   const avgLen = docs.reduce((n, d) => n + d.length, 0) / docs.length || 1;
   const df = new Map<string, number>();
   for (const d of docs) for (const t of new Set(d)) df.set(t, (df.get(t) ?? 0) + 1);
@@ -106,49 +112,64 @@ export function retrieve(chunks: Chunk[], query: string, k = 3): (Chunk & { scor
     .slice(0, k);
 }
 
-const norm = (s: string) => s.toLowerCase().replace(/[“”"’'.,!?;:()\-–—…]/g, '').replace(/\s+/g, ' ').trim();
+/** Straighten curly quotes/apostrophes and collapse whitespace (typography only, never wording). */
+export const straighten = (s: string) =>
+  s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ').trim();
 
-/**
- * Grounding guard: the excerpt must appear (near-)verbatim in the cited chunk.
- * Accepts an exact normalized substring, or ≥85% of the excerpt's words appearing in order-insensitive form.
- */
-export function excerptIsGrounded(excerpt: string, chunk: Chunk | undefined): boolean {
-  if (!chunk || !excerpt.trim()) return false;
-  const e = norm(excerpt);
-  const c = norm(chunk.text);
-  if (e.length >= 12 && c.includes(e)) return true;
-  const words = e.split(' ').filter((w) => w.length > 2);
-  if (words.length < 4) return false;
-  const chunkWords = new Set(c.split(' '));
-  return words.filter((w) => chunkWords.has(w)).length / words.length >= 0.85;
+const words = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/[’']/g, '')
+    .split(/[^a-z0-9]+/)
+    .filter((w) => w.length > 2);
+
+/** Sentences (and list items) of a section body, with their exact offsets in it. */
+function sentenceSpans(body: string): { start: number; end: number }[] {
+  const spans: { start: number; end: number }[] = [];
+  for (const m of body.matchAll(/[^.!?\n]+(?:[.!?]+|$)/gm)) {
+    let start = m.index;
+    let end = m.index + m[0].length;
+    while (start < end && /[\s"\-]/.test(body[start])) start++;
+    while (end > start && /[\s"]/.test(body[end - 1])) end--;
+    if (end > start) spans.push({ start, end });
+  }
+  return spans;
 }
 
 /**
- * Short, real sentences from the transcript for notifications. If the transcript
- * uses speaker labels ("Neha: ..."), only the companion's own lines are used.
+ * Grounding guard. Returns an excerpt that is an EXACT substring of the chunk body, or null.
+ * Accepts the model's excerpt if it is already exact (after straightening typography);
+ * otherwise snaps it to the contiguous run of the chunk's own sentences it was taken from.
  */
-export function extractExcerpts(t: Transcript, limit = 10): string[] {
-  const label = new RegExp(`^\\**\\s*([A-Za-z][A-Za-z .'-]{0,30}?)\\s*\\**\\s*:\\s*\\**\\s*`);
-  const lines = t.chunks.flatMap((c) => c.text.split('\n\n'));
-  const hasLabels = lines.some((l) => label.test(l));
-  const own = lines
-    .map((l) => {
-      const m = l.match(label);
-      if (!hasLabels) return l;
-      if (!m || m[1].trim().toLowerCase() !== t.companionId.toLowerCase()) return null;
-      return l.slice(m[0].length);
-    })
-    .filter((l): l is string => !!l);
+export function groundExcerpt(excerpt: string, chunk: Chunk | undefined): string | null {
+  if (!chunk) return null;
+  const e = straighten(excerpt).replace(/^"+|"+$/g, '').trim();
+  if (e.length >= 12 && chunk.text.includes(e)) return e;
 
-  const seen = new Set<string>();
+  const eWords = new Set(words(e));
+  if (eWords.size < 3) return null;
+  const spans = sentenceSpans(chunk.text);
+  const hit = spans.map(({ start, end }) => {
+    const w = words(chunk.text.slice(start, end));
+    return w.length >= 3 && w.filter((x) => eWords.has(x)).length / w.length >= 0.85;
+  });
+  const first = hit.indexOf(true);
+  const last = hit.lastIndexOf(true);
+  if (first < 0 || last - first > 2) return null; // at most 3 sentences
+  return chunk.text.slice(spans[first].start, spans[last].end);
+}
+
+/** Short direct quotes (sentences inside quotation marks) from "(in her words)" sections only. */
+export function extractExcerpts(t: Transcript, limit = 10): string[] {
   const out: string[] = [];
-  for (const line of own) {
-    for (const s of line.split(/(?<=[.!?])\s+/)) {
-      const sentence = s.trim();
-      if (sentence.length < 40 || sentence.length > 180 || seen.has(sentence)) continue;
-      seen.add(sentence);
-      out.push(sentence);
-      if (out.length >= limit) return out;
+  for (const c of t.chunks.filter((ch) => ch.isDirectQuote)) {
+    for (const q of c.text.matchAll(/"([^"]+)"/g)) {
+      for (const s of q[1].split(/(?<=[.!?])\s+/)) {
+        const sentence = s.trim();
+        if (sentence.length < 20 || sentence.length > 180 || out.includes(sentence)) continue;
+        out.push(sentence);
+        if (out.length >= limit) return out;
+      }
     }
   }
   return out;
