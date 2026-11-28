@@ -101,7 +101,7 @@ export function WeekTimeline({
             key={w.week}
             onPress={() => onSelect(w.week)}
             accessibilityRole="button"
-            accessibilityLabel={`${prefix} ${w.week}${isCurrent ? ', this week' : ''}${done ? ', done' : ''}`}
+            accessibilityLabel={`${prefix} ${w.week}, ${w.phase}${isCurrent ? ', this week' : ''}${done ? ', done' : ''}`}
             accessibilityState={{ selected: isSelected }}
             style={[
               styles.pill,
