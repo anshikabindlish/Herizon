@@ -86,7 +86,9 @@ export async function gapStoryFeedback(input: {
       const form = new FormData();
       form.append('question', GAP_STORY_QUESTION);
       form.append('gapStatus', gapStatus);
-      form.append('audio', audio.formPart as Blob, 'gap-story.webm');
+      if (audio.formPart instanceof Blob) form.append('audio', audio.formPart, `gap-story.${audio.mimeType.includes('mp4') ? 'm4a' : 'webm'}`);
+      // React Native's FormData uploads a file from { uri, name, type }.
+      else form.append('audio', audio.formPart as unknown as Blob);
       const res = await fetch(`${API_BASE_URL}/api/coach/feedback`, { method: 'POST', body: form, signal });
       if (!res.ok) throw new Error(`/api/coach/feedback ${res.status}`);
       return { data: (await res.json()) as FeedbackResponse, source: (res.headers.get('X-Response-Source') === 'gemini' ? 'gemini' : 'mock') as ReplySource };
