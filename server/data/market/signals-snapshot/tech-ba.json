@@ -1,0 +1,296 @@
+{
+ "role": {
+  "id": "tech-ba",
+  "title": "Technical Business Analyst",
+  "noc": "21221"
+ },
+ "province": "ON",
+ "hiring": {
+  "status": "cache",
+  "data": {
+   "skills": [
+    {
+     "skill": "Playwright",
+     "postsWithSkill": 6,
+     "postsSampled": 422,
+     "months": "Sep-Nov 2026"
+    },
+    {
+     "skill": "Selenium",
+     "postsWithSkill": 0,
+     "postsSampled": 422,
+     "months": "Sep-Nov 2026"
+    },
+    {
+     "skill": "Cypress",
+     "postsWithSkill": 1,
+     "postsSampled": 422,
+     "months": "Sep-Nov 2026"
+    },
+    {
+     "skill": "CI/CD",
+     "postsWithSkill": 24,
+     "postsSampled": 422,
+     "months": "Sep-Nov 2026"
+    },
+    {
+     "skill": "GitHub Actions",
+     "postsWithSkill": 9,
+     "postsSampled": 422,
+     "months": "Sep-Nov 2026"
+    },
+    {
+     "skill": "Jenkins",
+     "postsWithSkill": 2,
+     "postsSampled": 422,
+     "months": "Sep-Nov 2026"
+    },
+    {
+     "skill": "API testing",
+     "postsWithSkill": 0,
+     "postsSampled": 422,
+     "months": "Sep-Nov 2026"
+    },
+    {
+     "skill": "Postman",
+     "postsWithSkill": 0,
+     "postsSampled": 422,
+     "months": "Sep-Nov 2026"
+    },
+    {
+     "skill": "SQL",
+     "postsWithSkill": 27,
+     "postsSampled": 422,
+     "months": "Sep-Nov 2026"
+    },
+    {
+     "skill": "Java",
+     "postsWithSkill": 20,
+     "postsSampled": 422,
+     "months": "Sep-Nov 2026"
+    },
+    {
+     "skill": "Python",
+     "postsWithSkill": 101,
+     "postsSampled": 422,
+     "months": "Sep-Nov 2026"
+    },
+    {
+     "skill": "JavaScript/TypeScript",
+     "postsWithSkill": 110,
+     "postsSampled": 422,
+     "months": "Sep-Nov 2026"
+    },
+    {
+     "skill": "test automation",
+     "postsWithSkill": 2,
+     "postsSampled": 422,
+     "months": "Sep-Nov 2026"
+    },
+    {
+     "skill": "Agile",
+     "postsWithSkill": 2,
+     "postsSampled": 422,
+     "months": "Sep-Nov 2026"
+    },
+    {
+     "skill": "Jira",
+     "postsWithSkill": 2,
+     "postsSampled": 422,
+     "months": "Sep-Nov 2026"
+    }
+   ],
+   "postsSampled": 422,
+   "months": "Sep-Nov 2026"
+  },
+  "source": {
+   "name": "Hacker News \"Ask HN: Who is hiring?\" (Canada or remote posts)",
+   "url": "https://news.ycombinator.com/submitted?id=whoishiring",
+   "period": "Sep-Nov 2026"
+  },
+  "fetchedAt": "2026-11-28T18:48:58.896Z"
+ },
+ "remoteJobs": {
+  "status": "live",
+  "data": {
+   "skills": [
+    {
+     "skill": "Playwright",
+     "postsWithSkill": 0,
+     "postsSampled": 60
+    },
+    {
+     "skill": "Selenium",
+     "postsWithSkill": 0,
+     "postsSampled": 60
+    },
+    {
+     "skill": "Cypress",
+     "postsWithSkill": 0,
+     "postsSampled": 60
+    },
+    {
+     "skill": "CI/CD",
+     "postsWithSkill": 0,
+     "postsSampled": 60
+    },
+    {
+     "skill": "GitHub Actions",
+     "postsWithSkill": 0,
+     "postsSampled": 60
+    },
+    {
+     "skill": "Jenkins",
+     "postsWithSkill": 0,
+     "postsSampled": 60
+    },
+    {
+     "skill": "API testing",
+     "postsWithSkill": 0,
+     "postsSampled": 60
+    },
+    {
+     "skill": "Postman",
+     "postsWithSkill": 3,
+     "postsSampled": 60
+    },
+    {
+     "skill": "SQL",
+     "postsWithSkill": 6,
+     "postsSampled": 60
+    },
+    {
+     "skill": "Java",
+     "postsWithSkill": 0,
+     "postsSampled": 60
+    },
+    {
+     "skill": "Python",
+     "postsWithSkill": 3,
+     "postsSampled": 60
+    },
+    {
+     "skill": "JavaScript/TypeScript",
+     "postsWithSkill": 3,
+     "postsSampled": 60
+    },
+    {
+     "skill": "test automation",
+     "postsWithSkill": 0,
+     "postsSampled": 60
+    },
+    {
+     "skill": "Agile",
+     "postsWithSkill": 24,
+     "postsSampled": 60
+    },
+    {
+     "skill": "Jira",
+     "postsWithSkill": 12,
+     "postsSampled": 60
+    }
+   ],
+   "jobsSampled": 60,
+   "query": "business analyst"
+  },
+  "source": {
+   "name": "Himalayas remote jobs",
+   "url": "https://himalayas.app/jobs",
+   "period": "posted 2026-10-09 to 2026-11-28"
+  },
+  "fetchedAt": "2026-11-28T18:49:25.737Z"
+ },
+ "momentum": {
+  "status": "cache",
+  "data": {
+   "packages": [
+    {
+     "name": "playwright",
+     "lastPeriod": 737510626,
+     "previousPeriod": 544512870,
+     "growthPct": 35.4
+    },
+    {
+     "name": "@playwright/test",
+     "lastPeriod": 547294885,
+     "previousPeriod": 364677990,
+     "growthPct": 50.1
+    },
+    {
+     "name": "cypress",
+     "lastPeriod": 32255205,
+     "previousPeriod": 29141406,
+     "growthPct": 10.7
+    },
+    {
+     "name": "selenium-webdriver",
+     "lastPeriod": 8977553,
+     "previousPeriod": 8348828,
+     "growthPct": 7.5
+    }
+   ],
+   "lastPeriod": "2026-10-29 to 2026-11-27",
+   "previousPeriod": "2026-09-29 to 2026-10-28"
+  },
+  "source": {
+   "name": "npm registry download counts",
+   "url": "https://github.com/npm/registry/blob/main/docs/download-counts.md",
+   "period": "2026-09-29 to 2026-10-28 vs 2026-10-29 to 2026-11-27"
+  },
+  "fetchedAt": "2026-11-28T18:48:59.826Z"
+ },
+ "devActivity": {
+  "status": "cache",
+  "data": {
+   "tags": [
+    {
+     "tag": "playwright",
+     "questionsLast30Days": 0
+    },
+    {
+     "tag": "selenium",
+     "questionsLast30Days": 1
+    },
+    {
+     "tag": "cypress",
+     "questionsLast30Days": 0
+    },
+    {
+     "tag": "github-actions",
+     "questionsLast30Days": 2
+    }
+   ]
+  },
+  "source": {
+   "name": "Stack Overflow questions (Stack Exchange API)",
+   "url": "https://stackoverflow.com/tags",
+   "period": "2026-10-29 to 2026-11-28"
+  },
+  "fetchedAt": "2026-11-28T18:49:00.001Z"
+ },
+ "outlook": {
+  "status": "cache",
+  "data": {
+   "rating": "Limited",
+   "noc": "21221",
+   "nocTitle": "Business systems specialists",
+   "province": "ON"
+  },
+  "source": {
+   "name": "Job Bank 3-Year Employment Outlooks (ESDC), 2025-2027 Employment Outlooks - NOC 2021, NOC 21221, Ontario",
+   "url": "https://open.canada.ca/data/en/dataset/b0e112e9-cf53-4e79-8838-23cd98debe5b",
+   "period": "2025-2027"
+  },
+  "fetchedAt": "2026-11-28T18:02:18.717Z"
+ },
+ "trends": {
+  "status": "unavailable",
+  "data": null,
+  "source": null,
+  "fetchedAt": null
+ },
+ "missing": [
+  "trends"
+ ],
+ "generatedAt": "2026-11-28T18:49:25.738Z"
+}

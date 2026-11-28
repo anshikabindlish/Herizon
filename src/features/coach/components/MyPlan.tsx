@@ -8,7 +8,9 @@ import { colors, fonts, spacing, type } from '@/theme';
 
 import { addDays, monthName, todayISO, weekday } from '../dates';
 import { asCoachWeeks, phaseProgress, returnCountdown, sessionsPerWeek } from '../planEngine';
+import { useMarketSignals } from '../marketSignals';
 import { useProgressStore, useSkills } from '../progressStore';
+import { WhyThisOrder } from './WhyThisOrder';
 import { PhaseBars, PHASE_COLOR, SectionLabel, SkillBars, TaskList, WeekTimeline } from './PlanParts';
 
 export function MyPlan() {
@@ -26,6 +28,7 @@ function useSelectedWeek(currentWeek: number) {
 function ReturnPlan() {
   const plan = usePlan();
   const skills = useSkills();
+  const { signals, demand } = useMarketSignals(useProfile().targetRoleId);
   const weeks = asCoachWeeks(plan.weeks);
   const [selected, setSelected] = useSelectedWeek(plan.currentWeek);
   const week = weeks.find((w) => w.week === selected);
@@ -55,6 +58,8 @@ function ReturnPlan() {
         <TaskList tasks={week.tasks} />
       </GlassCard>
 
+      <WhyThisOrder signals={signals} demand={demand} skills={skills} onBreak={false} />
+
       <GlassCard>
         <SectionLabel>Phases</SectionLabel>
         <PhaseBars phases={phases} />
@@ -73,6 +78,7 @@ function StayReadyMonth() {
   const profile = useProfile();
   const skills = useSkills();
   const sessions = useProgressStore((s) => s.sessions);
+  const { signals, demand } = useMarketSignals(profile.targetRoleId);
   const weeks = asCoachWeeks(plan.weeks);
   const [selected, setSelected] = useSelectedWeek(plan.currentWeek);
   const week = weeks.find((w) => w.week === selected);
@@ -122,6 +128,8 @@ function StayReadyMonth() {
         <Text style={styles.milestone}>{week.milestone}</Text>
         <TaskList tasks={week.tasks} />
       </GlassCard>
+
+      <WhyThisOrder signals={signals} demand={demand} skills={skills} onBreak />
 
       <GlassCard>
         <SectionLabel>Skills you're keeping warm</SectionLabel>

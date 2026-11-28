@@ -7,6 +7,13 @@
 import { API_BASE_URL } from '@/config';
 import { withFallback } from '@/lib/withFallback';
 
+import {
+  classifyMessage,
+  CRISIS_SUPPORT_LINE,
+  OFF_TOPIC_TIP,
+  professionalDomain,
+  professionalTip,
+} from '../../../../server/src/lib/guardrails';
 import type { RecordedAudio } from '../recorder';
 import { BANK, GAP_STORY_QUESTION, mockGrace, scoreAnswer, type GraceFeedback, type GraceReply, type GraceRequest } from './bank';
 
@@ -23,10 +30,24 @@ async function postJson<T>(path: string, body: unknown, signal: AbortSignal): Pr
   return { data: (await res.json()) as T, source: res.headers.get('X-Response-Source') === 'gemini' ? 'gemini' : 'mock' };
 }
 
+/** Offline Grace with the same guardrails as the server. */
+function offlineGrace(req: GraceRequest): GraceReply {
+  const category = req.answer ? classifyMessage(req.answer) : null;
+  if (category === 'crisis') return { message: "Let's pause the practice for now. You matter more than any interview.", supportLine: CRISIS_SUPPORT_LINE, crisis: true };
+  if (category === 'offTopic' || category === 'professional') {
+    const asked = [...req.history].reverse().find((h) => h.role === 'grace')?.text;
+    return {
+      message: category === 'offTopic' ? `${OFF_TOPIC_TIP} Let's pick up where we were.` : professionalTip(professionalDomain(req.answer!)),
+      ...(asked ? { question: asked } : {}),
+    };
+  }
+  return mockGrace(req);
+}
+
 export async function coachSession(req: GraceRequest): Promise<GraceReply & { source: ReplySource }> {
   const { data, source } = await withFallback(
     (signal) => postJson<GraceReply>('/api/coach/session', req, signal),
-    () => ({ data: mockGrace(req), source: 'offline' as ReplySource }),
+    () => ({ data: offlineGrace(req), source: 'offline' as ReplySource }),
   );
   return { ...data, source };
 }
