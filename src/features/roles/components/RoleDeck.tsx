@@ -158,8 +158,8 @@ const styles = StyleSheet.create({
     bottom: 0,
     borderRadius: radius.card,
     borderWidth: 1,
-    borderColor: 'rgba(232, 201, 160, 0.28)',
-    backgroundColor: 'rgba(48, 30, 60, 0.92)',
+    borderColor: 'rgba(245, 168, 119, 0.28)',
+    backgroundColor: 'rgba(40, 30, 66, 0.92)',
   },
   nav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: spacing.md },
   arrow: {
@@ -175,7 +175,7 @@ const styles = StyleSheet.create({
   arrowOff: { opacity: 0.35 },
   arrowText: { fontFamily: fonts.body, fontSize: 28, lineHeight: 32, color: colors.goldLight },
   dots: { flexDirection: 'row', gap: spacing.sm },
-  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: 'rgba(246,238,247,0.25)' },
+  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: 'rgba(244, 236, 230,0.25)' },
   dotOn: { width: 22, backgroundColor: colors.gold },
   counter: { fontFamily: fonts.body, fontSize: 12, color: colors.muted, textAlign: 'center', marginTop: spacing.sm },
 });

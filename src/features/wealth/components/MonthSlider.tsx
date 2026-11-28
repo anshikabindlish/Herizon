@@ -74,7 +74,7 @@ export function MonthSlider({ min, max, value, onChange, label }: Props) {
 
 const styles = StyleSheet.create({
   hit: { height: 36, justifyContent: 'center' },
-  track: { height: 6, borderRadius: radius.pill, backgroundColor: 'rgba(246, 238, 247, 0.12)', overflow: 'hidden' },
+  track: { height: 6, borderRadius: radius.pill, backgroundColor: 'rgba(244, 236, 230, 0.12)', overflow: 'hidden' },
   fill: { height: '100%', backgroundColor: colors.gold },
   thumb: {
     position: 'absolute',
