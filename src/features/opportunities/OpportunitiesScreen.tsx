@@ -3,13 +3,14 @@ import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInDown, LinearTransition } from 'react-native-reanimated';
 
 import { Chip, GlassCard, ModeBadge, Screen, SerifHeadline } from '@/components/ui';
-import { useGapStatus } from '@/state/store';
+import { useProfile } from '@/state/store';
 import { listOpportunities } from '@/lib/base44';
 import { colors, fonts, radius, spacing } from '@/theme';
 
 import { BackLink, SourceBadge } from '../terms/components/Shared';
 import type { DataSource, OpportunityRecord } from '../terms/types';
 import { formatDate, sourceHost } from './format';
+import { LiveSection } from './components/LiveSection';
 import { filtersFor, orderOpportunities, type Filter } from './ordering';
 
 const TYPE_LABEL: Record<OpportunityRecord['type'], string> = {
@@ -19,9 +20,10 @@ const TYPE_LABEL: Record<OpportunityRecord['type'], string> = {
   Grant: 'Grant',
 };
 
-/** Screen 17: Opportunities (hand-curated in the Base44 Trust desk). */
+/** Screen 17: Opportunities. Live "Happening near you" (web search) + hand-curated Trust desk listings (Base44). */
 export function OpportunitiesScreen() {
-  const onBreak = useGapStatus() === 'onBreak';
+  const profile = useProfile();
+  const onBreak = profile.gapStatus === 'onBreak';
   const [items, setItems] = useState<OpportunityRecord[]>([]);
   const [source, setSource] = useState<DataSource | null>(null);
   const [filter, setFilter] = useState<Filter>('all');
@@ -51,10 +53,17 @@ export function OpportunitiesScreen() {
         <SerifHeadline text={onBreak ? 'Stay close,\nno pressure' : 'Doors that are\nopen to you'} accent={onBreak ? 'no pressure' : 'open to you'} size={38} />
         <Text style={styles.sub}>
           {onBreak
-            ? 'While you’re on a break: learning and events to stay connected, at your own pace.'
-            : 'Returnships, training, events and grants, each checked by hand with its source.'}
+            ? 'While you’re on a break: workshops near you and learning to stay connected, at your own pace.'
+            : 'Workshops happening near you, plus returnships, training and grants our team has checked by hand.'}
         </Text>
       </Animated.View>
+
+      <LiveSection gapStatus={onBreak ? 'onBreak' : 'returning'} interests={(profile.directions ?? []).filter((d) => d !== 'Not sure yet')} />
+
+      <View style={styles.sectionHead}>
+        <Text style={styles.sectionTitle}>Checked by the HERIZON team</Text>
+        <Text style={styles.sub}>Hand-picked, each with a verified date and source.</Text>
+      </View>
 
       <View style={styles.chips}>
         {filtersFor(onBreak).map((f) => (
@@ -99,6 +108,8 @@ const styles = StyleSheet.create({
   eyebrow: { fontFamily: fonts.bodyMedium, fontSize: 12, letterSpacing: 1.2, textTransform: 'uppercase', color: colors.gold },
   sub: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.muted },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  sectionHead: { marginTop: spacing.lg, gap: 2 },
+  sectionTitle: { fontFamily: fonts.serif, fontSize: 26, color: colors.text },
   cardHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
   type: { borderRadius: radius.pill, borderWidth: 1, borderColor: 'rgba(245, 168, 119, 0.5)', paddingHorizontal: spacing.sm + 2, paddingVertical: 2 },
   typeLead: { backgroundColor: 'rgba(245, 168, 119, 0.16)' },

@@ -38,6 +38,7 @@ Expo changes every SDK. Check the versioned docs (https://docs.expo.dev/versions
 * **Every network call (our server or Base44) must fall back to mock data within 4 seconds.** Use `withFallback(call, mock)` from `src/lib/withFallback.ts` (timeout = `NETWORK_TIMEOUT_MS` in `src/config.ts`). The demo must work with no network.
 * Gemini is called only from `server/`, never from the app. No API keys in the app.
 * Every money screen shows `<Disclaimer />`. Every number comes from a transparent formula, not AI.
+* **Exception (live opportunities):** Opportunities → "Happening near you" shows real, current workshops found by Gemini + Google Search on our server (`GET /api/opportunities/live`). These may name real organisations and events. They must always be labelled "Found online · not verified by HERIZON", link to their source, stay separate from the hand-verified Trust desk listings, and only include events whose link is on a page the search actually returned. Never substitute made-up events: if search fails, say so. This call may wait up to 30 s behind a visible "Searching…" state (instead of the 4 s rule); the server caches results for 6 h.
 * Demo data comes from `src/data/meera.ts` (`meeraProfile`, `meeraOnBreakProfile`, ...). Never invent statistics, employer names, pay figures or Dr. Neha's words.
 
 ## Design update: dusk palette, new fonts + AR depth (overrides the colours and fonts in the context block)
