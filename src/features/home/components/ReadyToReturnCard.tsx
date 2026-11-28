@@ -20,7 +20,7 @@ export function ReadyToReturnCard() {
 }
 
 const styles = StyleSheet.create({
-  card: { borderColor: 'rgba(232, 201, 160, 0.35)' },
+  card: { borderColor: 'rgba(245, 168, 119, 0.35)' },
   h: { fontFamily: fonts.serif, fontSize: 24, color: colors.goldLight },
   body: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.muted, marginTop: spacing.xs },
 });

@@ -1,6 +1,4 @@
-/** Owner: Anshika. Must handle gapStatus 'returning' and 'onBreak'. */
-import { Placeholder } from '@/components/ui';
+/** Owner: Anshika. Screen 5: MarketBridge roles (returning: apply now; onBreak: roles to watch). */
+import { RolesScreen } from '@/features/roles';
 
-export default function RolesScreen() {
-  return <Placeholder title="MarketBridge roles" owner="Anshika" file="app/worth/roles.tsx" showBack />;
-}
+export default RolesScreen;

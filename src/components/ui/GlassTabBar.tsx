@@ -55,7 +55,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xs,
     backgroundColor: Platform.OS === 'android' ? 'rgba(32, 18, 44, 0.92)' : 'transparent',
   },
-  fill: { backgroundColor: 'rgba(20, 11, 28, 0.45)' },
+  fill: { backgroundColor: 'rgba(18, 14, 34, 0.45)' },
   item: { flex: 1, alignItems: 'center', gap: 5, paddingVertical: spacing.xs },
   dot: { width: 5, height: 5, borderRadius: 3, backgroundColor: 'transparent' },
   dotActive: { backgroundColor: colors.gold },

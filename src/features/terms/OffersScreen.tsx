@@ -96,9 +96,9 @@ const styles = StyleSheet.create({
   chips: { flexDirection: 'row', gap: spacing.sm },
   rankNote: { fontFamily: fonts.body, fontSize: 12, lineHeight: 17, color: colors.muted, marginTop: spacing.sm },
   empty: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.muted },
-  veil: { backgroundColor: 'rgba(20, 11, 28, 0.55)', borderRadius: 20 },
+  veil: { backgroundColor: 'rgba(18, 14, 34, 0.55)', borderRadius: 20 },
   overlay: { position: 'absolute', top: 40, left: 0, right: 0, alignItems: 'center' },
-  overlayCard: { width: '100%', borderColor: 'rgba(243, 167, 191, 0.4)' },
+  overlayCard: { width: '100%', borderColor: 'rgba(233, 161, 180, 0.4)' },
   overlayTitle: { fontFamily: fonts.serif, fontSize: 26, color: colors.text },
   overlayBody: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.muted, marginTop: spacing.xs },
 });

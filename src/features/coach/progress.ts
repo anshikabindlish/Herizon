@@ -36,6 +36,8 @@ export interface Session {
   quizId?: string;
   /** The Today/plan task kind that was ticked, if it came from a task. */
   taskKind?: string;
+  /** Groups the questions of one practice session with Grace (for the confidence trend). */
+  practiceId?: string;
 }
 
 export interface WeakSpot {
@@ -79,6 +81,8 @@ export interface ProgressState {
   rolledOver: number;
   /** The latest roll-forward, so Today can mention it quietly on that day. */
   lastRollover: { date: string; count: number } | null;
+  /** What Grace said she would focus on next time. */
+  graceNextFocus: string | null;
 }
 
 export const MAX_WEAK_SPOTS = 6;
@@ -96,6 +100,7 @@ export const emptyProgress = (): ProgressState => ({
   sprint: null,
   rolledOver: 0,
   lastRollover: null,
+  graceNextFocus: null,
 });
 
 export const skillId = (name: string) =>
@@ -205,3 +210,26 @@ export const practiceDaysBetween = (state: ProgressState, from: string, to: stri
 
 export const isActiveDay = (state: ProgressState, date: string) => state.streak.activeDays.includes(date);
 export const isRestDay = (state: ProgressState, date: string) => state.streak.restDays.includes(date);
+
+/** Set confidence-after on every question of one practice session. */
+export function applyPracticeConfidence(state: ProgressState, practiceId: string, after: number): ProgressState {
+  return { ...state, sessions: state.sessions.map((s) => (s.practiceId === practiceId ? { ...s, confidenceAfter: after } : s)) };
+}
+
+export interface ConfidencePoint {
+  practiceId: string;
+  date: string;
+  type: SessionType;
+  before: number;
+  after: number;
+}
+
+/** One point per finished practice session (before and after both given), oldest first. */
+export function confidenceTrend(state: ProgressState, limit = 6): ConfidencePoint[] {
+  const seen = new Map<string, ConfidencePoint>();
+  for (const s of state.sessions) {
+    if (!s.practiceId || s.confidenceBefore == null || s.confidenceAfter == null || seen.has(s.practiceId)) continue;
+    seen.set(s.practiceId, { practiceId: s.practiceId, date: s.date, type: s.type, before: s.confidenceBefore, after: s.confidenceAfter });
+  }
+  return [...seen.values()].slice(-limit);
+}

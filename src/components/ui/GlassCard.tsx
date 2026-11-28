@@ -1,6 +1,7 @@
 import { BlurView } from 'expo-blur';
 import type { ReactNode } from 'react';
 import { Platform, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 
 import { colors, radius, spacing } from '../../theme/tokens';
 
@@ -13,16 +14,18 @@ interface Props {
   strong?: boolean;
 }
 
-/** Frosted glass card: translucent fill, thin light border, radius 20. */
+/** Frosted dusk glass: translucent violet fill, thin warm border, a faint top sheen. */
 export function GlassCard({ children, style, intensity = 30, padded = true, strong = false }: Props) {
   return (
     <View style={[styles.card, style]}>
-      {Platform.OS !== 'android' && (
-        <BlurView intensity={intensity} tint="dark" style={StyleSheet.absoluteFill} />
-      )}
-      <View
+      {Platform.OS !== 'android' && <BlurView intensity={intensity} tint="dark" style={StyleSheet.absoluteFill} />}
+      <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: strong ? colors.glassFillStrong : colors.glassFill }]} />
+      <LinearGradient
         pointerEvents="none"
-        style={[StyleSheet.absoluteFill, { backgroundColor: strong ? colors.glassFillStrong : colors.glassFill }]}
+        colors={['rgba(255, 236, 220, 0.07)', 'rgba(255, 236, 220, 0)']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 0, y: 0.5 }}
+        style={StyleSheet.absoluteFill}
       />
       <View style={padded ? styles.padded : undefined}>{children}</View>
     </View>
@@ -35,7 +38,7 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth * 2,
     borderColor: colors.glassBorder,
     overflow: 'hidden',
-    backgroundColor: Platform.OS === 'android' ? 'rgba(40, 24, 52, 0.72)' : 'transparent',
+    backgroundColor: Platform.OS === 'android' ? 'rgba(30, 23, 54, 0.86)' : 'transparent',
   },
   padded: { padding: spacing.lg },
 });
