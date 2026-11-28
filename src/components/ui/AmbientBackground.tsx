@@ -148,9 +148,9 @@ function ReticleRing({ clock, phase, size }: { clock: SharedValue<number>; phase
 /**
  * Web uses a lighter build of the same scene. Large animated layers become huge GPU textures on
  * big high-DPI screens (a 3x-wide floor plane was ~8800px wide on a Retina Mac), and when Chrome
- * runs out of GPU memory it drops tiles: whole layers flash blank. On web the glows and faint
- * stars are drawn into one static layer, the floor plane is much smaller, and there are two mote
- * layers instead of three. Phones keep the full version.
+ * runs out of GPU memory it drops tiles: whole layers flash blank. So on web the whole scene
+ * (glows, stars, AR floor + reticle) is one static SVG, with no parallax and no big moving layers;
+ * only a few tiny motes drift up. Phones keep the full, animated 3D version.
  */
 const LITE = Platform.OS === 'web';
 
@@ -257,6 +257,86 @@ function StaticGlows({ W, H, s }: { W: number; H: number; s: number }) {
   );
 }
 
+/**
+ * Web: the AR floor drawn flat (already in perspective) in one static SVG, so the browser paints
+ * it once instead of animating a huge 3D-transformed layer every frame.
+ */
+function StaticFloor({ W, H }: { W: number; H: number }) {
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
+  const horizonY = H * 0.68;
+  const vpX = W / 2;
+  const vpY = horizonY - H * 0.06; // vanishing point, just above the horizon
+  const rays = Array.from({ length: 25 }, (_, i) => {
+    const bx = vpX + (i - 12) * Math.max(W, 390) * 0.11;
+    const t = (horizonY - vpY) / (H - vpY); // where the ray crosses the horizon
+    return { x1: vpX + (bx - vpX) * t, x2: bx };
+  });
+  const rows = Array.from({ length: 10 }, (_, i) => horizonY + (H - horizonY) * Math.pow((i + 1) / 10, 1.8));
+  const rx = Math.min(W, 420) * 0.22;
+  const ry = rx * 0.26;
+  const cy = horizonY + (H - horizonY) * 0.55;
+  return (
+    <Svg width={W} height={H} style={StyleSheet.absoluteFill} pointerEvents="none">
+      <Defs>
+        <LinearGradient id={`sf${uid}`} x1="0" y1={horizonY} x2="0" y2={H} gradientUnits="userSpaceOnUse">
+          <Stop offset="0" stopColor={colors.gold} stopOpacity={0} />
+          <Stop offset="1" stopColor={colors.gold} stopOpacity={0.36} />
+        </LinearGradient>
+        <RadialGradient id={`sh${uid}`} cx="50%" cy="50%" r="50%">
+          <Stop offset="0" stopColor={colors.sunGlow} stopOpacity={0.26} />
+          <Stop offset="1" stopColor={colors.sunGlow} stopOpacity={0} />
+        </RadialGradient>
+      </Defs>
+      <Ellipse cx={W / 2} cy={horizonY} rx={W * 0.7} ry={H * 0.12} fill={`url(#sh${uid})`} />
+      {rays.map((r, i) => (
+        <Line key={`r${i}`} x1={r.x1} y1={horizonY} x2={r.x2} y2={H} stroke={`url(#sf${uid})`} strokeWidth={1} />
+      ))}
+      {rows.map((y, i) => (
+        <Line key={`h${i}`} x1={0} y1={y} x2={W} y2={y} stroke={`url(#sf${uid})`} strokeWidth={1} />
+      ))}
+      {/* AR placement reticle lying on the floor */}
+      <Ellipse cx={W / 2} cy={cy} rx={rx} ry={ry} fill="none" stroke={colors.goldLight} strokeOpacity={0.45} strokeWidth={1.5} />
+      <Ellipse cx={W / 2} cy={cy} rx={rx * 0.45} ry={ry * 0.45} fill="rgba(245, 168, 119, 0.12)" stroke={colors.gold} strokeOpacity={0.8} strokeWidth={1.5} />
+      <Ellipse cx={W / 2} cy={cy} rx={4} ry={1.6} fill={colors.goldLight} />
+    </Svg>
+  );
+}
+
+/** Web: a handful of small motes, each its own tiny layer (cheap), drifting up on the shared clock. */
+function LiteMote({ x, H, size, color, period, offset }: { x: number; H: number; size: number; color: string; period: number; offset: number }) {
+  const clock = useSceneClock();
+  const style = useAnimatedStyle(() => {
+    const p = (saw(clock.value, period) + offset) % 1;
+    return { opacity: Math.sin(p * Math.PI) * 0.9, transform: [{ translateY: (1 - p) * H }] };
+  });
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={[{ position: 'absolute', left: x, top: 0, width: size, height: size, borderRadius: size / 2, backgroundColor: color }, style]}
+    />
+  );
+}
+
+function LiteMotes({ W, H }: { W: number; H: number }) {
+  const motes = useMemo(() => {
+    const r = rng(17);
+    return Array.from({ length: 12 }, (_, i) => ({
+      x: r() * W,
+      size: 2 + r() * 2.5,
+      color: i % 3 === 0 ? colors.gold : colors.goldLight,
+      period: [30, 36, 40, 45, 60][i % 5],
+      offset: r(),
+    }));
+  }, [W]);
+  return (
+    <>
+      {motes.map((m, i) => (
+        <LiteMote key={i} x={m.x} H={H} size={m.size} color={m.color} period={m.period} offset={m.offset} />
+      ))}
+    </>
+  );
+}
+
 /** Dusk background with depth motes and an AR floor. Place first inside a screen. */
 export function AmbientBackground({ plain = false }: { plain?: boolean }) {
   const { width: W, height: H } = useWindowDimensions();
@@ -266,6 +346,16 @@ export function AmbientBackground({ plain = false }: { plain?: boolean }) {
       <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.bg]}>
         <ExpoLinearGradient colors={[colors.skyTop, colors.skyMid, colors.bg]} locations={[0, 0.55, 1]} style={StyleSheet.absoluteFill} />
         <StaticGlows W={W} H={H} s={s} />
+      </View>
+    );
+  }
+  if (LITE) {
+    return (
+      <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.bg]}>
+        <ExpoLinearGradient colors={[colors.skyTop, colors.skyMid, colors.bg]} locations={[0, 0.55, 1]} style={StyleSheet.absoluteFill} />
+        <StaticGlows W={W} H={H} s={s} />
+        <StaticFloor W={W} H={H} />
+        <LiteMotes W={W} H={H} />
       </View>
     );
   }
