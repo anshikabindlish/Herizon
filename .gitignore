@@ -43,3 +43,8 @@ yarn-error.*
 # secrets
 .env
 server/.env
+
+# from server branch
+.env.*
+!.env.example
+*.log
