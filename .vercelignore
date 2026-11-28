@@ -1,0 +1,3 @@
+# design/ is reference material only (never imported). Keep server/: the app imports shared
+# code and data from it (guardrails, Grace bank, market snapshots).
+design/

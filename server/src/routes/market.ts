@@ -3,6 +3,7 @@ import { z } from 'zod';
 
 import { asyncRoute, badRequest } from '../lib/common.js';
 import { roleMarket } from '../market/signals.js';
+import { marketSignals } from '../market/signals/index.js';
 import { findRole, PROVINCES, ROLES } from '../market/roles.js';
 
 export const market = Router();
@@ -26,5 +27,19 @@ market.get(
     const role = findRole(parsed.data.title);
     if (!role) return res.status(404).json({ error: 'Unknown role', roles: ROLES.map((r) => r.title) });
     res.json(await roleMarket(role, parsed.data.province));
+  }),
+);
+
+/** GET /api/market/signals?role=qa-automation&province=ON (free sources, aggregates only, 24 h cache) */
+market.get(
+  '/signals',
+  asyncRoute(async (req, res) => {
+    const parsed = z
+      .object({ role: z.string().trim().min(1).max(120), province: Query.shape.province })
+      .safeParse(req.query);
+    if (!parsed.success) return badRequest(res, parsed.error);
+    const result = await marketSignals(parsed.data.role, parsed.data.province);
+    if (!result) return res.status(404).json({ error: 'Unknown role', roles: ROLES.map((r) => r.appId) });
+    res.json(result);
   }),
 );

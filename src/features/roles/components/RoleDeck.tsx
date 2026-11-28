@@ -25,12 +25,11 @@ function DeckCard({ i, pos, drag, minHeight, onLayout, children }: { i: number; 
       const front = Math.max(0, 1 - d); // 1 when this card is the front one
       return {
         opacity: d > 2.2 ? 0 : 1 - d * 0.22,
+        // 2D transforms only: on iOS, real 3D tilts (rotateX/Y) make stacked cards cut through each other.
         transform: [
-          { perspective: 900 },
           { translateX: drag.value * front },
           { translateY: d * STACK_Y },
           { scale: 1 - d * 0.06 },
-          { rotateX: `${d * 7}deg` },
           { rotateZ: `${(drag.value / 40) * front}deg` },
         ],
       };
@@ -38,11 +37,11 @@ function DeckCard({ i, pos, drag, minHeight, onLayout, children }: { i: number; 
     // Passed cards slide off to the left and fade.
     return {
       opacity: Math.max(0, 1 + d * 1.5),
-      transform: [{ perspective: 900 }, { translateX: d * 380 + drag.value }, { rotateZ: `${d * 10}deg` }, { rotateY: `${d * 25}deg` }],
+      transform: [{ translateX: d * 380 + drag.value }, { rotateZ: `${d * 10}deg` }, { scale: 1 + d * 0.08 }],
     };
   });
   return (
-    <Animated.View style={[styles.card, { minHeight }, style]} onLayout={(e) => onLayout(e.nativeEvent.layout.height)}>
+    <Animated.View style={[styles.card, { minHeight, zIndex: 100 - i }, style]} onLayout={(e) => onLayout(e.nativeEvent.layout.height)}>
       <View pointerEvents="none" style={styles.layer} />
       <Animated.View style={[styles.fill, content]}>{children}</Animated.View>
     </Animated.View>

@@ -14,7 +14,8 @@ import { useActions, useGapStatus, useProfile, type StayReadyPace, type Timeline
 import { colors, fonts, radius, spacing, type } from '@/theme';
 
 import { RiseIn, SectionLabel, SelectCard, StepHeader } from './components';
-import { DIRECTIONS, nextMonths, PACES, planPhases, TIMELINES, TIMELINE_WEEKS, toggle, WORK_STYLES } from './options';
+import { DirectionsPicker } from './components/DirectionsPicker';
+import { nextMonths, PACES, planPhases, TIMELINES, TIMELINE_WEEKS, toggle, WORK_STYLES } from './options';
 
 const layout = LinearTransition.springify().damping(18);
 const PHASE_COLORS = [colors.gold, '#EDB8AF', colors.rose];
@@ -140,12 +141,8 @@ export function GoalsScreen() {
 
       {/* ---- Directions + work styles (both modes) ---- */}
       <Animated.View layout={layout} style={styles.block}>
-        <SectionLabel title="Which direction interests you?" hint="Pick any." />
-        <View style={styles.chips}>
-          {DIRECTIONS.map((d) => (
-            <Chip key={d} label={d} selected={directions.includes(d)} onPress={() => setDirections(toggle(directions, d))} />
-          ))}
-        </View>
+        <SectionLabel title="Which direction interests you?" hint="Pick any, or add your own." />
+        <DirectionsPicker value={directions} onChange={setDirections} />
       </Animated.View>
 
       <Animated.View layout={layout} style={styles.block}>
