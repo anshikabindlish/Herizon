@@ -3,12 +3,22 @@ import { API_BASE_URL } from '@/config';
 import { withFallback } from '@/lib/withFallback';
 import type { GapStatus } from '@/state/types';
 
+import {
+  classifyMessage,
+  CRISIS_SUPPORT_LINE,
+  OFF_TOPIC_TIP,
+  professionalDomain,
+  professionalTip,
+} from '../../../server/src/lib/guardrails';
+
 export interface CompanionReply {
   fromStory: { text: string; sourceExcerpt: string; chunkId: string; isDirectQuote: boolean } | null;
   generalTip: { text: string };
   supportLine?: string;
   /** True when the server couldn't be reached and this is the offline reply. */
   offline?: boolean;
+  /** Crisis safety reply: show only the support line. */
+  crisis?: boolean;
 }
 
 export interface ChatTurn {
@@ -20,6 +30,11 @@ const OVERWHELM = /\b(overwhelm\w*|anxious|anxiety|panic\w*|scared|terrified|exh
 
 /** Offline reply: a general tip only. Never a story or a quote (we can't check it against her words offline). */
 export function mockReply(message: string, gapStatus: GapStatus | null): CompanionReply {
+  // Same guardrails as the server, so they hold offline too.
+  const category = classifyMessage(message);
+  if (category === 'crisis') return { offline: true, crisis: true, fromStory: null, generalTip: { text: '' }, supportLine: CRISIS_SUPPORT_LINE };
+  if (category === 'offTopic') return { offline: true, fromStory: null, generalTip: { text: OFF_TOPIC_TIP } };
+  if (category === 'professional') return { offline: true, fromStory: null, generalTip: { text: professionalTip(professionalDomain(message)) } };
   return {
     offline: true,
     fromStory: null,
