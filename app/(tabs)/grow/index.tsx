@@ -1,6 +1,4 @@
-/** Owner: Ishika. Must handle gapStatus 'returning' and 'onBreak'. */
-import { Placeholder } from '@/components/ui';
+/** Owner: Ishika. Grow tab (Gap Coach). Handles gapStatus 'returning' and 'onBreak'. */
+import { GrowScreen } from '@/features/coach';
 
-export default function GrowScreen() {
-  return <Placeholder title="Grow" owner="Ishika" file="app/(tabs)/grow/index.tsx" withTabBar />;
-}
+export default GrowScreen;
