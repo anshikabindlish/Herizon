@@ -21,8 +21,67 @@ export const PACES: { value: StayReadyPace; title: string; subtitle: string }[] 
   { value: 'steady', title: 'Steady: 15 min a day', subtitle: 'About 15 minutes a day' },
 ];
 
-/** Mirrors the 3 MarketBridge roles (screen 5), plus "Not sure yet". */
-export const DIRECTIONS = ['QA Automation', 'Business analysis', 'Project coordination', 'Not sure yet'] as const;
+/**
+ * Directions she might want to return to. The first three mirror the MarketBridge roles (screen 5);
+ * the rest cover common paths back after a break. "Not sure yet" stays last. Anything else she types
+ * in with "Other" (see addCustomDirection).
+ */
+export const DIRECTIONS = [
+  'QA Automation',
+  'Business analysis',
+  'Project coordination',
+  'Software development',
+  'Web development',
+  'Data analysis',
+  'Data science',
+  'Product management',
+  'Project management',
+  'UX / UI design',
+  'Cloud & DevOps',
+  'Cybersecurity',
+  'IT support',
+  'Technical writing',
+  'Operations',
+  'Marketing',
+  'Digital marketing',
+  'Content & communications',
+  'Sales',
+  'Customer success',
+  'HR & people',
+  'Recruiting',
+  'Finance & accounting',
+  'Bookkeeping',
+  'Administration',
+  'Teaching & education',
+  'Healthcare',
+  'Research & academia',
+  'Non-profit',
+  'Consulting',
+  'Starting my own business',
+  'Not sure yet',
+] as const;
+
+/** How many direction chips show before "Show more". */
+export const DIRECTIONS_PREVIEW = 11;
+
+export const CUSTOM_DIRECTION_MAX = 40;
+
+/** Directions she typed herself (anything not in DIRECTIONS). */
+export function customDirections(selected: readonly string[]): string[] {
+  return selected.filter((d) => !(DIRECTIONS as readonly string[]).includes(d));
+}
+
+/**
+ * Adds a direction she typed under "Other". Trims it, caps the length, and skips blanks and
+ * duplicates (case-insensitive, including the built-in options, which get selected instead).
+ */
+export function addCustomDirection(selected: readonly string[], text: string): string[] {
+  const value = text.trim().replace(/\s+/g, ' ').slice(0, CUSTOM_DIRECTION_MAX);
+  if (!value) return [...selected];
+  const builtIn = (DIRECTIONS as readonly string[]).find((d) => d.toLowerCase() === value.toLowerCase());
+  const item = builtIn ?? value;
+  return selected.some((d) => d.toLowerCase() === item.toLowerCase()) ? [...selected] : [...selected, item];
+}
 
 export const WORK_STYLES = ['Hybrid', 'Remote', 'Part-time to start', 'Full-time'] as const;
 
