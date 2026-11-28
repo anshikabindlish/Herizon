@@ -7,6 +7,8 @@ import type { Timeline } from '@/state/types';
 import { todayISO } from './dates';
 import { asCoachTasks, completeTask, refreshToday, sessionForTask, switchToReturning as engineSwitchToReturning } from './planEngine';
 import type { SessionType, Sprint } from './progress';
+import { computeDemand } from './demand';
+import { fetchMarketSignals } from './marketSignals';
 import { getProgress, useProgressStore } from './progressStore';
 import { quizScore, type QuizQuestion } from './quizBank';
 
@@ -84,8 +86,12 @@ export function useCoachActions() {
   const endPractice = useCallback(
     (practiceId: string, confidenceAfter: number, nextFocus: string | null, practised: SessionType) => {
       useProgressStore.getState().finishPractice(practiceId, confidenceAfter, nextFocus);
-      const { plan, profile } = useAppStore.getState();
-      actions.setPlan({ today: refreshToday(plan, getProgress(), todayISO(), profile.stayReadyPace, practised) });
+      const { profile } = useAppStore.getState();
+      // Same market-aware refresh pick as the plan (cached promise, snapshot if offline).
+      fetchMarketSignals(profile.targetRoleId).then((signals) => {
+        const p = useAppStore.getState().plan;
+        actions.setPlan({ today: refreshToday(p, getProgress(), todayISO(), profile.stayReadyPace, practised, computeDemand(signals)) });
+      });
     },
     [actions],
   );
