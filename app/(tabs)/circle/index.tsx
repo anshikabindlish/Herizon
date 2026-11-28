@@ -1,6 +1,4 @@
-/** Owner: Ishika. Must handle gapStatus 'returning' and 'onBreak'. */
-import { Placeholder } from '@/components/ui';
+/** Owner: Ishika. HerCircle (screen 9). Handles gapStatus 'returning' and 'onBreak'. */
+import { CircleScreen } from '@/features/circle';
 
-export default function CircleScreen() {
-  return <Placeholder title="HerCircle" owner="Ishika" file="app/(tabs)/circle/index.tsx" withTabBar />;
-}
+export default CircleScreen;
