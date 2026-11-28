@@ -1,6 +1,6 @@
-/** Owner: Ishika. Must handle gapStatus 'returning' and 'onBreak' (send gapStatus with each message). */
-import { Placeholder } from '@/components/ui';
+/** Owner: Ishika. /chat without a companion goes back to HerCircle. */
+import { Redirect } from 'expo-router';
 
-export default function ChatScreen() {
-  return <Placeholder title="Companion chat" owner="Ishika" file="app/chat/index.tsx" showBack />;
+export default function ChatIndex() {
+  return <Redirect href="/circle" />;
 }

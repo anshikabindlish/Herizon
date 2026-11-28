@@ -159,12 +159,17 @@ export function groundExcerpt(excerpt: string, chunk: Chunk | undefined): string
   return chunk.text.slice(spans[first].start, spans[last].end);
 }
 
-/** Short direct quotes (sentences inside quotation marks) from "(in her words)" sections only. */
+/**
+ * Short direct quotes from "(in her words)" sections only: the sentences inside quotation marks,
+ * or, when a whole section is her own first-person words without quotation marks, its sentences.
+ */
 export function extractExcerpts(t: Transcript, limit = 10): string[] {
   const out: string[] = [];
   for (const c of t.chunks.filter((ch) => ch.isDirectQuote)) {
-    for (const q of c.text.matchAll(/"([^"]+)"/g)) {
-      for (const s of q[1].split(/(?<=[.!?])\s+/)) {
+    const quoted = [...c.text.matchAll(/"([^"]+)"/g)].map((q) => q[1]);
+    const spans = quoted.length ? quoted : c.text.split(/\n+/).map((l) => l.replace(/^[-*]\s+/, ''));
+    for (const span of spans) {
+      for (const s of span.split(/(?<=[.!?])\s+/)) {
         const sentence = s.trim();
         if (sentence.length < 20 || sentence.length > 180 || out.includes(sentence)) continue;
         out.push(sentence);
