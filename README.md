@@ -3,7 +3,7 @@
 *Your experience never expired.* A mobile-first app that helps women return to work after a career break.
 HerHacks 2026 · Ishika, Anshika, Reva.
 
-Expo SDK 58 · TypeScript · expo-router. **Read [CLAUDE.md](./CLAUDE.md) first.** It holds the folder ownership rules and the full product context.
+Expo SDK 58 · TypeScript · expo-router. **Read [AGENTS.md](./AGENTS.md) first.** It holds the folder ownership rules and the full product context.
 
 ## Run it
 
@@ -51,7 +51,7 @@ git checkout main && git pull
 git checkout -b anshika   # or ishika / reva
 ```
 
-Work only in your own folders (see CLAUDE.md), commit small and often, then:
+Work only in your own folders (see AGENTS.md), commit small and often, then:
 
 ```bash
 git pull origin main     # bring in teammates' work; should merge cleanly
