@@ -33,11 +33,12 @@ export const ROLES: RoleMapping[] = [
   {
     title: 'Engineering Project Coordinator',
     slug: 'engineering-project-coordinator',
-    noc: '70010',
-    nocTitle: 'Construction managers',
-    confidence: 'low',
+    // A tech/software project coordinator (Meera is a returning QA/software engineer), not construction.
+    noc: '21222',
+    nocTitle: 'Information systems specialists',
+    confidence: 'medium',
     evidence:
-      'No posting is titled "engineering project coordinator". Job Bank coded 95 of 102 "project coordinator" postings as 70010 (mostly construction projects); "engineering project manager" postings were coded 20010 (Engineering managers). Please check this one.',
+      'Job Bank\'s standardised title "project coordinator - information technology (IT)" was used by all 3 matching postings (Aug-Oct 2026), all coded 21222. No posting used "software project coordinator" or "technical project coordinator". Generic "project coordinator" postings (coded 70010, Construction managers) were rejected as construction roles. Few postings, so medium confidence.',
   },
 ];
 
