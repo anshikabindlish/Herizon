@@ -34,7 +34,7 @@ export const QuickLog = forwardRef<ComponentRef<typeof TextInput>>(function Quic
           onChangeText={setText}
           onSubmitEditing={save}
           placeholder="e.g. Organised the school fundraiser"
-          placeholderTextColor="rgba(201, 187, 214, 0.55)"
+          placeholderTextColor="rgba(181, 169, 198, 0.55)"
           returnKeyType="done"
           style={styles.input}
           accessibilityLabel="Something you did this week"
@@ -73,7 +73,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.glassBorder,
-    backgroundColor: 'rgba(20, 11, 28, 0.45)',
+    backgroundColor: 'rgba(18, 14, 34, 0.45)',
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm + 2,
     fontFamily: fonts.body,

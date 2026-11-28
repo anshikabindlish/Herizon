@@ -25,7 +25,7 @@ function Input({ label, value, onCommit }: { label: string; value: string; onCom
         onBlur={() => text.trim() && text !== value && onCommit(text.trim())}
         onSubmitEditing={() => text.trim() && onCommit(text.trim())}
         style={styles.input}
-        placeholderTextColor="rgba(201,187,214,0.5)"
+        placeholderTextColor="rgba(181, 169, 198,0.5)"
         accessibilityLabel={label}
         selectionColor={colors.gold}
       />
@@ -80,7 +80,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.glassBorder,
-    backgroundColor: 'rgba(20, 11, 28, 0.45)',
+    backgroundColor: 'rgba(18, 14, 34, 0.45)',
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm + 2,
     fontFamily: fonts.body,

@@ -101,7 +101,7 @@ function Bullet({ text }: { text: string }) {
 const styles = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: 'rgba(10, 5, 14, 0.7)', justifyContent: 'flex-end' },
   sheetWrap: { width: '100%', maxWidth: 480, alignSelf: 'center', padding: spacing.md, paddingBottom: spacing.xl },
-  sheet: { borderColor: 'rgba(232, 201, 160, 0.3)' },
+  sheet: { borderColor: 'rgba(245, 168, 119, 0.3)' },
   bullet: { flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-start' },
   dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.gold, marginTop: 8 },
   bulletText: { flex: 1, fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.text },
