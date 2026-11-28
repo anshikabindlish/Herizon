@@ -1,7 +1,8 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { generateJson } from '../lib/gemini.js';
-import { loadTranscript, retrieve, excerptIsGrounded, extractExcerpts, isValidCompanionId } from '../lib/rag.js';
+import { loadTranscript, retrieve, groundExcerpt, straighten, extractExcerpts, isValidCompanionId, type Chunk } from '../lib/rag.js';
+import { getCompanionProfile } from '../lib/companions.js';
 import { GapStatus, gapContext, send, badRequest, asyncRoute } from '../lib/common.js';
 
 export const companion = Router();
@@ -16,19 +17,46 @@ const ChatRequest = z.object({
   gapStatus: GapStatus,
 });
 
-const ChatResponse = z.object({
-  fromStory: z
-    .object({ text: z.string().min(1), sourceExcerpt: z.string().min(1), chunkId: z.string().min(1) })
-    .nullable(),
+const StoryReply = z.object({ text: z.string().min(1), sourceExcerpt: z.string().min(1), chunkId: z.string().min(1) });
+const ChatReply = z.object({
+  fromStory: StoryReply.nullable(),
   generalTip: z.object({ text: z.string().min(1) }),
   supportLine: z.string().min(1).optional(),
 });
-type ChatResponse = z.infer<typeof ChatResponse>;
+type ChatReply = z.infer<typeof ChatReply>;
+type ChatResponse = Omit<ChatReply, 'fromStory'> & {
+  fromStory: (z.infer<typeof StoryReply> & { isDirectQuote: boolean }) | null;
+};
+
+const QUOTE_MARKS = /["“”]/;
+const RELAY_VERB =
+  /^(?:Dr\.?\s+)?\S+(?:\s+\S+)?\s+(?:said|shared|found|explained|noted|mentioned|felt|realized|realised|recalled|described|learned|learnt|emphasized|emphasised|admitted|worried)\s+that\s+/i;
+
+/** Rules a story relay must follow; used both to make Gemini retry and as the final guard. */
+function framingProblem(text: string, chunk: Chunk, opener: string): string | null {
+  if (chunk.isDirectQuote) return null;
+  if (QUOTE_MARKS.test(text))
+    return `chunk "${chunk.id}" is Ishika's notes, not her exact words: fromStory.text must contain NO quotation marks.`;
+  if (!text.startsWith(opener)) return `chunk "${chunk.id}" is Ishika's notes: fromStory.text must begin "${opener}".`;
+  return null;
+}
+
+/** Make story text safe: notes are never presented as quotes; quoted words must be verbatim. */
+function frameStory(rawText: string, chunk: Chunk, opener: string): string | null {
+  let text = straighten(rawText);
+  if (chunk.isDirectQuote) {
+    // Keep quotation marks only around words that really appear in her quote.
+    return text.replace(/"([^"]+)"/g, (m, inner: string) => (chunk.text.includes(inner.trim()) ? m : inner));
+  }
+  text = text.replace(/"/g, '');
+  if (!text.startsWith(opener)) text = text.replace(RELAY_VERB, `${opener} `);
+  return text.startsWith(opener) ? text : null;
+}
 
 const OVERWHELM_RE =
   /\b(overwhelm\w*|anxious|anxiety|panic\w*|scared|terrified|exhausted|burn(ed|t)? ?out|can'?t cope|too much|hopeless|stuck|lost|crying|cry|stress(ed|ful)?|drowning|failing|failure|worthless|giving up)\b/i;
 
-function mockChat(message: string, gapStatus: GapStatus): ChatResponse {
+function mockChat(message: string, gapStatus: GapStatus): ChatReply {
   const tip =
     gapStatus === 'onBreak'
       ? "There's no rush. One small, low-pressure step this week, like jotting down three things you've handled during your break that you're proud of, gives you something to build on whenever you're ready."
@@ -50,55 +78,87 @@ companion.post(
     const { companionId, message, history, gapStatus } = parsed.data;
 
     const transcript = await loadTranscript(companionId);
-    if (!transcript) return res.status(404).json({ error: `Unknown companion: ${companionId}` });
+    const profile = getCompanionProfile(companionId);
+    if (!transcript || !profile) return res.status(404).json({ error: `Unknown companion: ${companionId}` });
 
     const recentUser = history.filter((h) => h.role === 'user').slice(-2).map((h) => h.text).join(' ');
     const hits = retrieve(transcript.chunks, `${message} ${message} ${recentUser}`, 3);
-    const hasContext = hits.length > 0;
 
-    const name = companionId.charAt(0).toUpperCase() + companionId.slice(1);
+    const { name, shortName, description } = profile;
+    const opener = `${shortName} shared that`;
     const system = [
-      `You are the voice of a peer-support companion app pairing women on or after a career break with ${name}, a real woman who went through one. You are NOT ${name}; you relay what her interview transcript actually says, and add your own general advice separately.`,
+      `You are the voice of a peer-support companion app pairing women on or after a career break with ${name} (${description}), a real woman who went through one. You are NOT ${name}; you relay what the notes from a consented conversation with her actually say, and add your own general advice separately.`,
       gapContext(gapStatus),
+      'Each excerpt is one section of those notes and has a type:',
+      `- type="notes": Ishika's notes of what ${shortName} shared. These are NOT her exact words.`,
+      `- type="direct-quote": ${shortName}'s exact words.`,
       'Return JSON with:',
-      `- fromStory: ONLY if one of the provided transcript excerpts is genuinely relevant to the user's message. "text" relays what ${name} said in third person (e.g. "${name} found that...") and must quote or closely paraphrase the excerpt. "sourceExcerpt" must be copied VERBATIM from that excerpt (1-3 sentences of ${name}'s own words, not an interviewer's). "chunkId" is the excerpt's id. If nothing is relevant, or no excerpts are given, fromStory MUST be null.`,
-      `- NEVER invent, embellish, or infer ${name}'s words, feelings, or life details beyond what the excerpt literally says.`,
+      `- fromStory: ONLY if one excerpt is genuinely relevant to the user's message; otherwise null (always null if no excerpts are given).`,
+      `  - text: relays that excerpt in third person, 1-3 sentences. For a "notes" excerpt it MUST begin "${opener}" and MUST NOT contain any quotation marks or present anything as her exact words. For a "direct-quote" excerpt you may quote her, but any words inside quotation marks must be copied character for character from the excerpt.`,
+      '  - sourceExcerpt: 1-3 consecutive sentences copied EXACTLY, character for character, from the excerpt body. No added quotation marks, no ellipses, no edits.',
+      '  - chunkId: the excerpt id.',
+      `- NEVER invent, embellish, or infer ${shortName}'s words, feelings, or life details beyond what the excerpt literally says.`,
       '- generalTip: your own warm, concrete, practical advice (2-4 sentences). Do not attribute it to anyone.',
       "- supportLine: include ONLY if the user sounds overwhelmed, anxious, or low. One gentle, validating sentence. No clinical language, no toxic positivity. Otherwise omit the field.",
     ].join('\n');
 
-    const context = hasContext
-      ? hits.map((h) => `<excerpt id="${h.id}">\n${h.text}\n</excerpt>`).join('\n')
+    const context = hits.length
+      ? hits
+          .map(
+            (h) =>
+              `<excerpt id="${h.id}" type="${h.isDirectQuote ? 'direct-quote' : 'notes'}" heading="${h.heading}">\n${h.text}\n</excerpt>`,
+          )
+          .join('\n')
       : '(no relevant excerpts; fromStory must be null)';
     const convo = history
       .slice(-10)
       .map((h) => `${h.role === 'user' ? 'User' : 'Companion'}: ${h.text}`)
       .join('\n');
 
+    // Same shape as ChatReply, plus framing rules so a mis-framed story triggers a corrected retry.
+    const schema = ChatReply.superRefine((r, ctx) => {
+      if (!r.fromStory) return;
+      const chunk = hits.find((h) => h.id === r.fromStory!.chunkId);
+      if (!chunk) return ctx.addIssue({ code: 'custom', message: `chunkId must be one of: ${hits.map((h) => h.id).join(', ')}` });
+      const problem = framingProblem(straighten(r.fromStory.text), chunk, opener);
+      if (problem) ctx.addIssue({ code: 'custom', path: ['fromStory', 'text'], message: problem });
+    });
+
     const result = await generateJson({
       label: 'companion/chat',
       system,
       parts: [
         {
-          text: `Transcript excerpts from ${name}'s interview:\n${context}\n\nConversation so far:\n${convo || '(none)'}\n\nUser's new message:\n${message}`,
+          text: `Excerpts from the notes of a consented conversation with ${name}:\n${context}\n\nConversation so far:\n${convo || '(none)'}\n\nUser's new message:\n${message}`,
         },
       ],
-      schema: ChatResponse,
+      schema,
       mock: () => mockChat(message, gapStatus),
     });
 
-    // Grounding guard: drop fromStory unless it cites a retrieved chunk and its excerpt really appears there.
+    // Grounding guard: keep fromStory only if it cites a retrieved section, its excerpt is an
+    // exact substring of the transcript, and its framing follows the notes/direct-quote rules.
+    let fromStory: ChatResponse['fromStory'] = null;
     const story = result.data.fromStory;
     if (story) {
       const chunk = hits.find((h) => h.id === story.chunkId);
-      if (!excerptIsGrounded(story.sourceExcerpt, chunk)) {
-        console.warn('[companion/chat] dropped ungrounded fromStory', { chunkId: story.chunkId });
-        result.data.fromStory = null;
+      const sourceExcerpt = groundExcerpt(story.sourceExcerpt, chunk);
+      const text = chunk && frameStory(story.text, chunk, opener);
+      if (chunk && sourceExcerpt && transcript.raw.includes(sourceExcerpt) && text) {
+        fromStory = { text, sourceExcerpt, chunkId: chunk.id, isDirectQuote: chunk.isDirectQuote };
+      } else {
+        console.warn('[companion/chat] dropped ungrounded or mis-framed fromStory', { chunkId: story.chunkId });
       }
     }
-    send(res, result);
+    send(res, { ...result, data: { ...result.data, fromStory } satisfies ChatResponse });
   }),
 );
+
+companion.get('/:id', (req, res) => {
+  const profile = isValidCompanionId(req.params.id) ? getCompanionProfile(req.params.id) : null;
+  if (!profile) return res.status(404).json({ error: `Unknown companion: ${req.params.id}` });
+  res.json({ id: profile.id, name: profile.name, description: profile.description });
+});
 
 companion.get(
   '/:id/excerpts',
