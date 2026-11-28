@@ -32,6 +32,10 @@ export interface Session {
   confidenceAfter: number | null;
   /** Skills this session practised (refresh sessions always name one). */
   skillIds?: string[];
+  /** Daily refresh question answered in this session, if any. */
+  quizId?: string;
+  /** The Today/plan task kind that was ticked, if it came from a task. */
+  taskKind?: string;
 }
 
 export interface WeakSpot {
@@ -54,8 +58,10 @@ export interface Sprint {
   /** Interview date, 'YYYY-MM-DD' */
   date: string;
   role: string;
-  /** Optional. Demo data only ever uses placeholders such as "Employer A". */
+  /** Optional, typed by her. The app never states facts about it. */
   company?: string;
+  /** The day she set it up: the day-by-day plan runs from here (at most 7 days). */
+  startDate: string;
 }
 
 export interface ProgressState {
@@ -71,6 +77,8 @@ export interface ProgressState {
   sprint: Sprint | null;
   /** How many unfinished tasks have quietly moved forward to a later day, in total. */
   rolledOver: number;
+  /** The latest roll-forward, so Today can mention it quietly on that day. */
+  lastRollover: { date: string; count: number } | null;
 }
 
 export const MAX_WEAK_SPOTS = 6;
@@ -87,6 +95,7 @@ export const emptyProgress = (): ProgressState => ({
   bestGapStory: null,
   sprint: null,
   rolledOver: 0,
+  lastRollover: null,
 });
 
 export const skillId = (name: string) =>
@@ -186,5 +195,13 @@ export function recentWeakSpots(state: ProgressState, today: string, days = 14):
   return state.weakSpots.filter((w) => daysBetween(w.lastSeen, today) <= days);
 }
 
+/** Keep-warm sessions in a month = distinct days she practised (three ticks on one day = one session). */
 export const sessionsInMonth = (state: ProgressState, month: string) =>
-  state.sessions.filter((s) => s.date.startsWith(month)).length;
+  new Set(state.sessions.filter((s) => s.date.startsWith(month)).map((s) => s.date)).size;
+
+/** Distinct practice days between two dates, inclusive. */
+export const practiceDaysBetween = (state: ProgressState, from: string, to: string) =>
+  new Set(state.sessions.filter((s) => s.date >= from && s.date <= to).map((s) => s.date)).size;
+
+export const isActiveDay = (state: ProgressState, date: string) => state.streak.activeDays.includes(date);
+export const isRestDay = (state: ProgressState, date: string) => state.streak.restDays.includes(date);

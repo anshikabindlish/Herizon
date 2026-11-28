@@ -40,7 +40,7 @@ function ReturnPlan() {
           Week {plan.currentWeek} <Text style={styles.bigMuted}>of {weeks.length}</Text>
         </Text>
         <Text style={type.bodyMuted}>
-          {weeks.find((w) => w.week === plan.currentWeek)?.phase} phase · missed days simply move forward
+          {weeks.find((w) => w.week === plan.currentWeek)?.phase} phase · anything unfinished simply moves forward
         </Text>
       </View>
 

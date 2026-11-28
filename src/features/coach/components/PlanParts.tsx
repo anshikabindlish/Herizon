@@ -134,7 +134,7 @@ export function TaskList({ tasks }: { tasks: CoachTask[] }) {
             color={t.done ? colors.success : colors.muted}
           />
           <Text style={[styles.taskTitle, t.done && styles.taskDone]}>{t.title}</Text>
-          <Text style={styles.meta}>{t.minutes} min</Text>
+          {t.minutes > 0 && <Text style={styles.meta}>{t.minutes} min</Text>}
         </View>
       ))}
     </View>
