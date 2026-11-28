@@ -67,6 +67,9 @@ export const fonts = {
   body: 'PlusJakartaSans_400Regular',
   bodyMedium: 'PlusJakartaSans_500Medium',
   bodySemiBold: 'PlusJakartaSans_600SemiBold',
+  /** Handwritten script for small decorative labels only (never body text). */
+  script: 'DancingScript_500Medium',
+  scriptBold: 'DancingScript_600SemiBold',
 } as const;
 
 export const type = {

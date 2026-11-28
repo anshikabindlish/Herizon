@@ -14,11 +14,15 @@ interface Props {
   strong?: boolean;
 }
 
-/** Frosted dusk glass: translucent violet fill, thin warm border, a faint top sheen. */
+/**
+ * Frosted dusk glass: translucent violet fill, thin warm border, a faint top sheen.
+ * Real blur on iOS only. On web, backdrop-filter over our constantly animating background makes
+ * Chrome flicker, and Android has no cheap blur, so both use a denser translucent fill instead.
+ */
 export function GlassCard({ children, style, intensity = 30, padded = true, strong = false }: Props) {
   return (
     <View style={[styles.card, style]}>
-      {Platform.OS !== 'android' && <BlurView intensity={intensity} tint="dark" style={StyleSheet.absoluteFill} />}
+      {Platform.OS === 'ios' && <BlurView intensity={intensity} tint="dark" style={StyleSheet.absoluteFill} />}
       <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: strong ? colors.glassFillStrong : colors.glassFill }]} />
       <LinearGradient
         pointerEvents="none"
@@ -38,7 +42,7 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth * 2,
     borderColor: colors.glassBorder,
     overflow: 'hidden',
-    backgroundColor: Platform.OS === 'android' ? 'rgba(30, 23, 54, 0.86)' : 'transparent',
+    backgroundColor: Platform.OS === 'ios' ? 'transparent' : Platform.OS === 'web' ? 'rgba(30, 23, 54, 0.6)' : 'rgba(30, 23, 54, 0.86)',
   },
   padded: { padding: spacing.lg },
 });

@@ -71,7 +71,7 @@ export function OffersScreen() {
 
         {onBreak && (
           <View style={StyleSheet.absoluteFill}>
-            {Platform.OS !== 'android' && <BlurView intensity={18} tint="dark" style={StyleSheet.absoluteFill} />}
+            {Platform.OS === 'ios' && <BlurView intensity={18} tint="dark" style={StyleSheet.absoluteFill} />}
             <View style={[StyleSheet.absoluteFill, styles.veil]} />
             <View style={styles.overlay}>
               <GlassCard strong style={styles.overlayCard}>

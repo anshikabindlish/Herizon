@@ -5,8 +5,9 @@ import {
   PlusJakartaSans_500Medium,
   PlusJakartaSans_600SemiBold,
 } from '@expo-google-fonts/plus-jakarta-sans';
+import { DancingScript_500Medium, DancingScript_600SemiBold } from '@expo-google-fonts/dancing-script';
 
-/** Loads Fraunces (headlines, italic accent) + Plus Jakarta Sans (body). True once ready, or on error so the app never blocks. */
+/** Loads Fraunces (headlines, italic accent), Plus Jakarta Sans (body) and Dancing Script (script accents). True once ready, or on error so the app never blocks. */
 export function useAppFonts(): boolean {
   const [loaded, error] = useFonts({
     Fraunces_300Light,
@@ -15,6 +16,8 @@ export function useAppFonts(): boolean {
     PlusJakartaSans_400Regular,
     PlusJakartaSans_500Medium,
     PlusJakartaSans_600SemiBold,
+    DancingScript_500Medium,
+    DancingScript_600SemiBold,
   });
   return loaded || !!error;
 }
