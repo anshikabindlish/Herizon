@@ -7,7 +7,8 @@ import { useGapStatus } from '@/state/store';
 import { spacing } from '@/theme';
 
 import { MyPlan } from './components/MyPlan';
-import { InterviewPrepPlaceholder, TodayPlaceholder } from './components/Placeholders';
+import { InterviewPrep } from './components/InterviewPrep';
+import { TodayTab } from './components/TodayTab';
 import { useCoachSync } from './useCoachSync';
 
 type Tab = 'today' | 'plan' | 'prep';
@@ -19,9 +20,8 @@ const TABS: { id: Tab; label: string }[] = [
 
 export function GrowScreen() {
   const onBreak = useGapStatus() === 'onBreak';
-  const { notice } = useCoachSync();
-  // "My plan" is the part built so far, so it opens first for now.
-  const [tab, setTab] = useState<Tab>('plan');
+  useCoachSync();
+  const [tab, setTab] = useState<Tab>('today');
 
   return (
     <Screen withTabBar>
@@ -35,9 +35,9 @@ export function GrowScreen() {
           <Chip key={t.id} label={t.label} selected={tab === t.id} onPress={() => setTab(t.id)} />
         ))}
       </View>
-      {tab === 'today' && <TodayPlaceholder notice={notice} />}
+      {tab === 'today' && <TodayTab onOpenPrep={() => setTab('prep')} />}
       {tab === 'plan' && <MyPlan />}
-      {tab === 'prep' && <InterviewPrepPlaceholder />}
+      {tab === 'prep' && <InterviewPrep />}
     </Screen>
   );
 }

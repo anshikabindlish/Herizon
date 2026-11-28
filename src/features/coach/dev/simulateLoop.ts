@@ -8,7 +8,7 @@ import { meeraOnBreakProfile, meeraPlan, meeraProfile } from '@/data/meera';
 import type { PlanState } from '@/state/types';
 
 import { addDays } from '../dates';
-import { asCoachTasks, asCoachWeeks, buildPlan, buildToday, completeTask, switchToReturning } from '../planEngine';
+import { type CoachTask, asCoachTasks, asCoachWeeks, buildPlan, buildToday, completeTask, sprintDays, switchToReturning } from '../planEngine';
 import { applyRestDay, applySession, seedProgress, type ProgressState, type Session } from '../progress';
 
 const START = '2026-11-30'; // a Monday
@@ -28,10 +28,10 @@ console.log(skillLine(progress));
 show(`Day 1 ${START}`, plan, null);
 
 /** One simulated day: do some of Today, log a session, move to the next day. */
-const days: { doSlots: ('refresh' | 'rep' | 'plan')[]; session?: Omit<Session, 'date'>; rest?: boolean; what: string }[] = [
+const days: { doSlots: CoachTask['slot'][]; session?: Omit<Session, 'date'>; rest?: boolean; what: string }[] = [
   { what: 'did all 3; CI/CD refresh went well', doSlots: ['refresh', 'rep', 'plan'], session: { type: 'refresh', score: 80, weakSpots: [], confidenceBefore: 2, confidenceAfter: 3, skillIds: ['cicd'] } },
   { what: 'did only the refresh (Playwright, great session)', doSlots: ['refresh'], session: { type: 'refresh', score: 90, weakSpots: [], confidenceBefore: 2, confidenceAfter: 4, skillIds: ['playwright'] } },
-  { what: 'did all 3; a behavioural answer missed its Result', doSlots: ['refresh', 'rep', 'plan'], session: { type: 'behavioral', score: 55, weakSpots: ['STAR: the Result step'], confidenceBefore: 2, confidenceAfter: 3 } },
+  { what: 'did all 3; a behavioural answer left out its Result', doSlots: ['refresh', 'rep', 'plan'], session: { type: 'behavioral', score: 55, weakSpots: ['STAR: the Result step'], confidenceBefore: 2, confidenceAfter: 3 } },
   { what: 'rest day (rest counts too: streak kept)', doSlots: [], rest: true },
   { what: 'did all 3; technical answer: locators were shaky', doSlots: ['refresh', 'rep', 'plan'], session: { type: 'technical', score: 50, weakSpots: ['Playwright locators'], confidenceBefore: 2, confidenceAfter: 2, skillIds: ['playwright'] } },
   { what: 'did all 3; strong STAR answer (clears that weak spot)', doSlots: ['refresh', 'rep', 'plan'], session: { type: 'behavioral', score: 85, weakSpots: [], confidenceBefore: 3, confidenceAfter: 4 } },
@@ -40,7 +40,7 @@ const days: { doSlots: ('refresh' | 'rep' | 'plan')[]; session?: Omit<Session, '
 let date = START;
 let sessionNo = 0;
 days.forEach((d, i) => {
-  for (const t of asCoachTasks(plan.today)) if (d.doSlots.includes(t.slot!)) plan = { ...plan, ...completeTask(plan, t.id) };
+  for (const t of asCoachTasks(plan.today)) if (d.doSlots.includes(t.slot)) plan = { ...plan, ...completeTask(plan, t.id) };
   if (d.session) progress = applySession(progress, { ...d.session, date });
   if (d.rest) progress = applyRestDay(progress, date);
   console.log(`   -> ${d.what}${d.session ? `  [session ${++sessionNo}: ${d.session.type}, score ${d.session.score}]` : ''}`);
@@ -72,3 +72,11 @@ switchToReturning(
 );
 console.log('Week 1 of the new return plan (Java marked refreshed, draft exists):');
 for (const t of asCoachTasks(asCoachWeeks(switched.weeks ?? [])[0].tasks)) console.log(`   - ${t.title}`);
+
+// ---------- Interview Sprint: takes over Today ----------
+const sprint = { date: addDays(START, 6), role: 'QA Automation Engineer', company: 'Employer A', startDate: START };
+progress = { ...progress, sprint };
+console.log(`\n\nINTERVIEW SPRINT · ${sprint.role} at ${sprint.company} on ${sprint.date} (set up ${START})`);
+for (const d of sprintDays(sprint)) console.log(`   ${d.date} [${d.type}] ${d.tasks.map((t) => t.title).join(' | ')}`);
+const sprintToday = buildToday({ ...plan, today: [] }, progress, addDays(START, 2));
+show(`Today on ${addDays(START, 2)} during the sprint`, { ...plan, today: sprintToday.today }, null);

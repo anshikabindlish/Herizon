@@ -13,8 +13,8 @@ import { meeraOffers, meeraResumeAddOns, meeraRoles } from '@/data/meera';
 import type { AppActions } from '@/state/store';
 import type { PlanState, PlanTask, PlanWeek, ProfileState, StayReadyPace, Timeline } from '@/state/types';
 
-import { daysBetween, daysInMonth, monthKey, weekday, weekOfMonth } from './dates';
-import { recentWeakSpots, sessionsInMonth, type ProgressState, type SessionType, type Skill } from './progress';
+import { addDays, daysBetween, daysInMonth, monthKey, weekday, weekOfMonth } from './dates';
+import { recentWeakSpots, sessionsInMonth, type ProgressState, type Session, type SessionType, type Skill, type Sprint } from './progress';
 
 // ---------- Types ----------
 
@@ -33,7 +33,9 @@ export type CoachTaskKind =
   | 'offers'
   | 'keepWarm'
   | 'logActivity'
-  | 'review';
+  | 'review'
+  | 'research'
+  | 'rest';
 
 export interface CoachTask extends PlanTask {
   kind: CoachTaskKind;
@@ -41,7 +43,7 @@ export interface CoachTask extends PlanTask {
   skillId?: string;
   /** Today tasks only: the day they were picked for, and the plan task they point at. */
   date?: string;
-  slot?: 'refresh' | 'rep' | 'plan';
+  slot?: 'refresh' | 'rep' | 'plan' | 'sprint';
   ref?: string;
 }
 
@@ -374,12 +376,19 @@ export function buildToday(plan: PlanState, progress: ProgressState, date: strin
   const prevDate = prev[0]?.date;
   if (prevDate === date) return { today: prev, rolledOver: 0, notice: null };
 
-  const missed = prevDate && prevDate < date ? prev.filter((t) => !t.done) : [];
+  const unfinished = prevDate && prevDate < date ? prev.filter((t) => !t.done) : [];
   const onBreak = plan.mode === 'stayReady';
   const weak = recentWeakSpots(progress, date);
   const today: CoachTask[] = [];
-  const n = missed.length;
+  const n = unfinished.length;
   const notice = n ? `We moved ${n} task${n === 1 ? '' : 's'} to today.` : null;
+
+  // Interview Sprint takes over Today for its days.
+  const sprintDay = progress.sprint ? sprintDays(progress.sprint).find((d) => d.date === date) : undefined;
+  if (sprintDay) {
+    const tasks = sprintDay.tasks.map((t, i) => ({ ...t, id: `${date}:sprint:${i + 1}`, slot: 'sprint' as const, date, done: false }));
+    return { today: tasks, rolledOver: n, notice };
+  }
 
   // On break, a day off her pace (light = Mon/Wed/Fri) gets one small, optional task.
   if (onBreak && !isSessionDay(pace, date)) {
@@ -401,7 +410,7 @@ export function buildToday(plan: PlanState, progress: ProgressState, date: strin
     done: false,
   });
 
-  // 2. Rep: sprint > gap story draft (on break) > latest weak spot's type > least recently practised.
+  // 2. Rep: sprint countdown (before its 7 days start) > gap story draft (on break) > latest weak spot's type > least recently practised.
   if (progress.sprint && progress.sprint.date >= date) {
     const days = daysBetween(date, progress.sprint.date);
     today.push({
@@ -472,6 +481,90 @@ export function completeTask(plan: PlanState, taskId: string): Pick<PlanState, '
     ? asCoachWeeks(plan.weeks).map((w) => ({ ...w, tasks: w.tasks.map((t) => (t.id === ref ? { ...t, done: true } : t)) }))
     : plan.weeks;
   return { today, weeks };
+}
+
+// ---------- Interview Sprint ----------
+
+export interface SprintDay {
+  date: string;
+  /** 'prep' | 'rest' (the day before) | 'interview' */
+  type: 'prep' | 'rest' | 'interview';
+  tasks: TaskSeed[];
+}
+
+export const SPRINT_MAX_DAYS = 7;
+
+/** First day of the sprint plan: the day she set it up, but never more than 7 days before. */
+export const sprintStart = (sprint: Sprint) =>
+  sprint.startDate > addDays(sprint.date, -SPRINT_MAX_DAYS) ? sprint.startDate : addDays(sprint.date, -SPRINT_MAX_DAYS);
+
+/** Is the sprint running on this date (its plan days, up to and including the interview)? */
+export const sprintActiveOn = (sprint: Sprint | null, date: string) => !!sprint && date >= sprintStart(sprint) && date <= sprint.date;
+
+/**
+ * Day-by-day plan up to 7 days: a gap story rep, 2 behavioural, 2 technical and a company research
+ * task spread over the prep days, a rest day the day before, then the interview day.
+ * The research task is hers to do: the app never states facts about the company.
+ */
+export function sprintDays(sprint: Sprint): SprintDay[] {
+  const start = sprintStart(sprint);
+  const prepDays: string[] = [];
+  for (let d = start; d < sprint.date; d = addDays(d, 1)) prepDays.push(d);
+
+  const company = sprint.company?.trim();
+  const work: TaskSeed[] = [
+    { title: 'Gap story: one full rep, out loud', kind: 'gapStory', minutes: 10 },
+    { title: 'Behavioural question 1 with STAR, using your break experience', kind: 'behavioral', minutes: 15 },
+    { title: `Technical question 1 for a ${sprint.role}`, kind: 'technical', minutes: 15, skillId: 'test-design' },
+    {
+      title: company
+        ? `Company research (your notes): ${company}. What they make, the team, and 2 questions to ask`
+        : 'Company research (your notes): what they make, the team, and 2 questions to ask',
+      kind: 'research',
+      minutes: 20,
+    },
+    { title: 'Behavioural question 2 with STAR', kind: 'behavioral', minutes: 15 },
+    { title: `Technical question 2 for a ${sprint.role}`, kind: 'technical', minutes: 15, skillId: 'playwright' },
+    { title: 'Gap story: your final run-through', kind: 'gapStory', minutes: 10 },
+  ];
+  const rest: TaskSeed = { title: 'Rest day. Rest counts too: maybe one calm read of your gap story', kind: 'rest', minutes: 0 };
+
+  const days: SprintDay[] = [];
+  if (prepDays.length) {
+    // Everything except the last prep day is for work; the last one (the day before) is rest.
+    const workDays = prepDays.length > 1 ? prepDays.slice(0, -1) : [];
+    workDays.forEach((date, i) => {
+      const from = Math.floor((i * work.length) / workDays.length);
+      const to = Math.floor(((i + 1) * work.length) / workDays.length);
+      days.push({ date, type: 'prep', tasks: work.slice(from, to) });
+    });
+    days.push({ date: prepDays[prepDays.length - 1], type: 'rest', tasks: workDays.length ? [rest] : [work[0], rest] });
+  }
+  days.push({
+    date: sprint.date,
+    type: 'interview',
+    tasks: [{ title: `Interview day for ${sprint.role}. One slow breath, then your gap story once`, kind: 'gapStory', minutes: 5 }],
+  });
+  return days;
+}
+
+// ---------- Ticking a task ----------
+
+/** What ticking a task logs. 'rest' means mark a rest day instead of a practice session. */
+export function sessionForTask(task: CoachTask): Omit<Session, 'date'> | 'rest' {
+  if (task.kind === 'rest') return 'rest';
+  const base = { score: 70, weakSpots: [], confidenceBefore: null, confidenceAfter: null, taskKind: task.kind };
+  if (task.slot === 'sprint') return { ...base, type: 'sprint', skillIds: task.skillId ? [task.skillId] : undefined };
+  const type: SessionType =
+    task.kind === 'gapStory' || task.kind === 'behavioral' || task.kind === 'technical' || task.kind === 'sprint' ? task.kind : 'refresh';
+  return { ...base, type, skillIds: task.skillId ? [task.skillId] : undefined };
+}
+
+/** Today needs rebuilding: a new day, or a sprint started / ended since it was picked. */
+export function todayNeedsRefresh(plan: PlanState, progress: ProgressState, date: string): boolean {
+  const today = asCoachTasks(plan.today);
+  if (today[0]?.date !== date) return true;
+  return sprintActiveOn(progress.sprint, date) !== (today[0]?.slot === 'sprint');
 }
 
 // ---------- Whole plan ----------

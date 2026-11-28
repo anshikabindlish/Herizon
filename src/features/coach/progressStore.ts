@@ -30,7 +30,8 @@ export interface ProgressActions {
   setGapStoryDraft: (text: string) => void;
   setBestGapStory: (text: string | null) => void;
   setSprint: (sprint: Sprint | null) => void;
-  addRolledOver: (n: number) => void;
+  /** Record tasks that quietly moved forward to `date`. */
+  addRolledOver: (n: number, date?: string) => void;
 }
 
 export type ProgressStore = ProgressState & ProgressActions;
@@ -45,7 +46,8 @@ export const useProgressStore = create<ProgressStore>()(
       setGapStoryDraft: (gapStoryDraft) => set({ gapStoryDraft }),
       setBestGapStory: (bestGapStory) => set({ bestGapStory }),
       setSprint: (sprint) => set({ sprint }),
-      addRolledOver: (n) => set((s) => ({ rolledOver: s.rolledOver + Math.max(0, n) })),
+      addRolledOver: (n, date) =>
+        set((s) => ({ rolledOver: s.rolledOver + Math.max(0, n), lastRollover: { date: date ?? todayISO(), count: Math.max(0, n) } })),
     }),
     {
       name: 'herizon-coach-progress',
@@ -61,6 +63,7 @@ export const useProgressStore = create<ProgressStore>()(
         bestGapStory: s.bestGapStory,
         sprint: s.sprint,
         rolledOver: s.rolledOver,
+        lastRollover: s.lastRollover,
       }),
     },
   ),
