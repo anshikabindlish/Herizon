@@ -1,6 +1,14 @@
-/** Owner: Anshika. Nested stack so this tab can push its own screens with the tab bar visible. */
+/** Owner: Anshika. Home stack. Also hosts the notification scheduler + deep links (Home is always mounted under the tabs). */
 import { Stack } from 'expo-router';
 
-export default function Layout() {
-  return <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: 'transparent' } }} />;
+import { NotificationDeepLinks, useNotificationScheduler } from '@/features/notifications';
+
+export default function HomeLayout() {
+  useNotificationScheduler();
+  return (
+    <>
+      <NotificationDeepLinks />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: 'transparent' } }} />
+    </>
+  );
 }
