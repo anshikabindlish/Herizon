@@ -5,8 +5,8 @@ import { useActions, useAppStore } from '@/state/store';
 import type { Timeline } from '@/state/types';
 
 import { todayISO } from './dates';
-import { asCoachTasks, completeTask, sessionForTask, switchToReturning as engineSwitchToReturning } from './planEngine';
-import type { Sprint } from './progress';
+import { asCoachTasks, completeTask, refreshToday, sessionForTask, switchToReturning as engineSwitchToReturning } from './planEngine';
+import type { SessionType, Sprint } from './progress';
 import { getProgress, useProgressStore } from './progressStore';
 import { quizScore, type QuizQuestion } from './quizBank';
 
@@ -64,5 +64,31 @@ export function useCoachActions() {
     [actions, setSprint],
   );
 
-  return { tickTask, takeRestDay, answerQuiz, startSprint, endSprint, switchToReturning };
+  /** One answered question with Grace: updates skills, weak spots and the streak. */
+  const logPracticeAnswer = useCallback(
+    (a: { type: SessionType; score: number; weakSpots: string[]; confidenceBefore: number; practiceId: string; skillId?: string }) =>
+      logSession({
+        type: a.type,
+        score: a.score,
+        weakSpots: a.weakSpots,
+        confidenceBefore: a.confidenceBefore,
+        confidenceAfter: null,
+        skillIds: a.skillId ? [a.skillId] : undefined,
+        practiceId: a.practiceId,
+        date: todayISO(),
+      }),
+    [logSession],
+  );
+
+  /** End of a session: confidence after, Grace's next focus, and Today re-picks around the new weak spots. */
+  const endPractice = useCallback(
+    (practiceId: string, confidenceAfter: number, nextFocus: string | null, practised: SessionType) => {
+      useProgressStore.getState().finishPractice(practiceId, confidenceAfter, nextFocus);
+      const { plan, profile } = useAppStore.getState();
+      actions.setPlan({ today: refreshToday(plan, getProgress(), todayISO(), profile.stayReadyPace, practised) });
+    },
+    [actions],
+  );
+
+  return { tickTask, takeRestDay, answerQuiz, startSprint, endSprint, switchToReturning, logPracticeAnswer, endPractice };
 }
