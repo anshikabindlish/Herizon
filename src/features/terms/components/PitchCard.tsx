@@ -104,7 +104,9 @@ export function PitchCard({ pitch, myTerms, rank, isNew, disabled, onRespond }: 
         </View>
       ) : (
         <Text style={[styles.status, pitch.status === 'accepted' && { color: colors.goldLight }]}>
-          {pitch.status === 'accepted' ? '✓ Accepted. They can now see your name and get in touch.' : 'Declined. Thanks for your time, no hard feelings.'}
+          {pitch.status === 'accepted'
+            ? `✓ Accepted. ${pitch.employerAlias} sees that you said yes. You choose when to share your name.`
+            : 'Declined. Thanks for your time, no hard feelings.'}
         </Text>
       )}
     </GlassCard>
