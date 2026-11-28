@@ -1,41 +1,57 @@
 /**
- * 1 · Welcome (simple version). The full horizon-sphere scene comes next.
- * gapStatus isn't set yet, so this screen is the same for everyone.
+ * 1 · Welcome. gapStatus isn't set yet, so this screen is the same for everyone.
+ * "Sign in" has no account system behind it: it loads the Meera demo and goes Home
+ * (proposed in docs/DESIGN_NOTES.md; it replaces the scaffold's "Skip: load Meera demo").
  */
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import Animated, { FadeIn, useReducedMotion } from 'react-native-reanimated';
 
-import { PrimaryButton, Screen, SerifHeadline } from '@/components/ui';
+import { PrimaryButton, Screen } from '@/components/ui';
 import { useActions } from '@/state/store';
 import { colors, fonts, spacing, type } from '@/theme';
 
 import { RiseIn } from './components';
+import { ShimmerHeadline } from './welcome/ShimmerHeadline';
+import { WelcomeScene } from './welcome/WelcomeScene';
+import { useClock, useTilt } from './welcome/motion';
 
 export function WelcomeScreen() {
   const { resetDemo } = useActions();
+  const reduced = useReducedMotion();
+  const clock = useClock(reduced);
+  const tilt = useTilt(clock, reduced);
+
   return (
     <Screen scroll={false} contentStyle={styles.content}>
-      <View />
-      <RiseIn delay={200} style={styles.center}>
-        <SerifHeadline text={'Your experience\nnever expired.'} accent="never expired." size={44} align="center" />
+      <View style={styles.topBar}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityHint="Opens the sample demo"
+          hitSlop={12}
+          onPress={() => {
+            resetDemo('meera');
+            router.replace('/home');
+          }}
+        >
+          <Text style={styles.signIn}>Sign in</Text>
+        </Pressable>
+      </View>
+
+      <Animated.View entering={FadeIn.duration(800)} style={styles.scene}>
+        <WelcomeScene clock={clock} tilt={tilt} />
+      </Animated.View>
+
+      <RiseIn delay={200}>
+        <ShimmerHeadline clock={clock} />
       </RiseIn>
+
       <View style={styles.bottom}>
         <RiseIn delay={350}>
           <PrimaryButton label="Begin my return" onPress={() => router.push('/onboarding/status')} />
         </RiseIn>
-        <RiseIn delay={450} style={styles.center}>
+        <RiseIn delay={450}>
           <Text style={styles.footer}>Private by default · At your own pace</Text>
-          {/* Team shortcut past onboarding (kept from the scaffold). */}
-          <Pressable
-            accessibilityRole="link"
-            hitSlop={8}
-            onPress={() => {
-              resetDemo('meera');
-              router.replace('/home');
-            }}
-          >
-            <Text style={styles.skip}>Skip: load Meera demo</Text>
-          </Pressable>
         </RiseIn>
       </View>
     </Screen>
@@ -43,9 +59,10 @@ export function WelcomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  content: { justifyContent: 'space-between', paddingBottom: spacing.xxl },
-  center: { alignItems: 'center', gap: spacing.md },
+  content: { justifyContent: 'space-between', paddingTop: spacing.md, paddingBottom: spacing.xxl, gap: spacing.md },
+  topBar: { flexDirection: 'row', justifyContent: 'flex-end' },
+  signIn: { ...type.label, fontFamily: fonts.bodyMedium, color: colors.muted },
+  scene: { flex: 1 },
   bottom: { gap: spacing.lg },
   footer: { ...type.caption, textAlign: 'center' },
-  skip: { fontFamily: fonts.body, fontSize: 12, color: colors.muted, opacity: 0.6, textDecorationLine: 'underline' },
 });

@@ -1,7 +1,7 @@
 /**
  * Owner: Ishika. Gap Story Coach (screen 16), inside Grace.
- * Mock interviewer card -> mic with live waveform (web) or "Type it instead" (always available;
- * the only option on phones until recorder.native.ts is built) -> feedback -> save a best version.
+ * Mock interviewer card -> mic with live waveform (web: MediaRecorder; phones: expo-audio) or
+ * "Type it instead" (always available, and where a refused mic lands) -> feedback -> best version.
  */
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useEffect, useRef, useState } from 'react';
@@ -12,7 +12,7 @@ import { PrimaryButton } from '@/components/ui';
 import { colors, fonts, radius, spacing, type } from '@/theme';
 
 import { useProgressStore } from '../progressStore';
-import { recorder, type RecordedAudio } from '../recorder';
+import { isMicPermissionDenied, recorder, type RecordedAudio } from '../recorder';
 import { gapStoryFeedback, type GapStoryResult } from './api';
 import { GAP_STORY_QUESTION } from './bank';
 import { Waveform } from './Waveform';
@@ -60,8 +60,12 @@ export function GapStoryCoach({ draft, onResult }: { draft: boolean; onResult: (
       setSeconds(0);
       timer.current = setInterval(() => setSeconds((s) => s + 1), 1000);
       setPhase('recording');
-    } catch {
-      setError("We couldn't use the microphone. You can type it instead.");
+    } catch (err) {
+      setError(
+        isMicPermissionDenied(err)
+          ? "No problem, the microphone is off, so let's type it instead. You can turn the mic on in your settings any time."
+          : "The microphone didn't start this time, so let's type it instead.",
+      );
       setPhase('typing');
     }
   };
@@ -115,7 +119,7 @@ export function GapStoryCoach({ draft, onResult }: { draft: boolean; onResult: (
 
       {phase === 'typing' && (
         <View style={{ gap: spacing.sm }}>
-          {!supported && <Text style={type.caption}>Recording works in the web app for now. Type your answer here.</Text>}
+          {!supported && <Text style={type.caption}>Recording isn't available here. Type your answer instead.</Text>}
           <TextInput
             value={text}
             onChangeText={setText}

@@ -3,8 +3,8 @@
  *
  * Platform files (Metro picks one automatically):
  *   recorder.web.ts     MediaRecorder + Web Audio AnalyserNode (works today, no package)
- *   recorder.native.ts  not supported yet -> the UI shows "Type it instead"
- * Adding phone recording later = rewrite recorder.native.ts with expo-audio. Nothing else changes.
+ *   recorder.native.ts  expo-audio (iOS/Android, works in Expo Go)
+ * Either way, "Type it instead" is always available, and is where a refused mic lands.
  */
 
 export interface RecordedAudio {
@@ -30,3 +30,15 @@ export interface Recorder {
 
 /** Number of waveform bars every implementation reports. */
 export const WAVEFORM_BARS = 24;
+
+/** Thrown by start() when she declines microphone access. */
+export class MicPermissionDeniedError extends Error {
+  constructor(readonly canAskAgain = true) {
+    super('Microphone permission was not granted');
+    this.name = 'MicPermissionDeniedError';
+  }
+}
+
+/** Permission refusals from either platform (browsers throw a DOMException named NotAllowedError). */
+export const isMicPermissionDenied = (err: unknown) =>
+  err instanceof MicPermissionDeniedError || (err instanceof Error && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError'));

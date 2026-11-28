@@ -1,0 +1,337 @@
+{
+  "title": "Technical Business Analyst",
+  "noc": "21221",
+  "nocTitle": "Business systems specialists",
+  "mappingConfidence": "high",
+  "mappingEvidence": "Job Bank coded 92 of 107 postings titled \"business analyst\" or \"business systems analyst\" (Aug-Oct 2026) as 21221.",
+  "postingMonths": [
+    "2026-08",
+    "2026-09",
+    "2026-10"
+  ],
+  "postingsHaveSkills": false,
+  "byProvince": {
+    "NAT": {
+      "wage": {
+        "low": 31.87,
+        "median": 48.08,
+        "high": 67.03,
+        "unit": "hour",
+        "period": "2024-2025"
+      },
+      "postingsByMonth": [
+        0,
+        0,
+        0
+      ],
+      "vacancies": {
+        "value": 1385,
+        "period": "2026-04"
+      },
+      "avgOfferedHourlyWage": {
+        "value": 44.8,
+        "period": "2026-04"
+      },
+      "outlook": null
+    },
+    "NL": {
+      "wage": {
+        "low": 35.24,
+        "median": 48.25,
+        "high": 65.35,
+        "unit": "hour",
+        "period": "2024-2025"
+      },
+      "postingsByMonth": [
+        0,
+        0,
+        0
+      ],
+      "vacancies": {
+        "value": 0,
+        "period": "2023-01"
+      },
+      "avgOfferedHourlyWage": {
+        "value": 54.6,
+        "period": "2025-01"
+      },
+      "outlook": "Undetermined"
+    },
+    "NS": {
+      "wage": {
+        "low": 32.01,
+        "median": 46.15,
+        "high": 71.15,
+        "unit": "hour",
+        "period": "2024-2025"
+      },
+      "postingsByMonth": [
+        1,
+        1,
+        2
+      ],
+      "vacancies": {
+        "value": 20,
+        "period": "2026-04"
+      },
+      "avgOfferedHourlyWage": {
+        "value": 54.3,
+        "period": "2026-04"
+      },
+      "outlook": "Good"
+    },
+    "NB": {
+      "wage": {
+        "low": 29.79,
+        "median": 43.47,
+        "high": 59.48,
+        "unit": "hour",
+        "period": "2024-2025"
+      },
+      "postingsByMonth": [
+        0,
+        1,
+        1
+      ],
+      "vacancies": {
+        "value": 10,
+        "period": "2026-04"
+      },
+      "avgOfferedHourlyWage": {
+        "value": 39.1,
+        "period": "2026-04"
+      },
+      "outlook": "Moderate"
+    },
+    "QC": {
+      "wage": {
+        "low": 31.73,
+        "median": 50.1,
+        "high": 67.03,
+        "unit": "hour",
+        "period": "2024-2025"
+      },
+      "postingsByMonth": [
+        0,
+        0,
+        0
+      ],
+      "vacancies": {
+        "value": 240,
+        "period": "2026-04"
+      },
+      "avgOfferedHourlyWage": {
+        "value": 46.45,
+        "period": "2026-04"
+      },
+      "outlook": "Limited"
+    },
+    "ON": {
+      "wage": {
+        "low": 33.06,
+        "median": 49,
+        "high": 65.93,
+        "unit": "hour",
+        "period": "2024-2025"
+      },
+      "postingsByMonth": [
+        13,
+        16,
+        14
+      ],
+      "vacancies": {
+        "value": 715,
+        "period": "2026-04"
+      },
+      "avgOfferedHourlyWage": {
+        "value": 45.45,
+        "period": "2026-04"
+      },
+      "outlook": "Limited"
+    },
+    "MB": {
+      "wage": {
+        "low": 29.46,
+        "median": 46.15,
+        "high": 58.97,
+        "unit": "hour",
+        "period": "2024-2025"
+      },
+      "postingsByMonth": [
+        0,
+        2,
+        1
+      ],
+      "vacancies": {
+        "value": 35,
+        "period": "2026-04"
+      },
+      "avgOfferedHourlyWage": {
+        "value": 37.55,
+        "period": "2026-04"
+      },
+      "outlook": "Moderate"
+    },
+    "SK": {
+      "wage": {
+        "low": 36,
+        "median": 48.08,
+        "high": 56,
+        "unit": "hour",
+        "period": "2024-2025"
+      },
+      "postingsByMonth": [
+        1,
+        3,
+        0
+      ],
+      "vacancies": {
+        "value": 30,
+        "period": "2026-04"
+      },
+      "avgOfferedHourlyWage": {
+        "value": 38.2,
+        "period": "2026-04"
+      },
+      "outlook": "Moderate"
+    },
+    "AB": {
+      "wage": {
+        "low": 31.25,
+        "median": 46.78,
+        "high": 63.11,
+        "unit": "hour",
+        "period": "2024-2025"
+      },
+      "postingsByMonth": [
+        5,
+        1,
+        4
+      ],
+      "vacancies": {
+        "value": 140,
+        "period": "2026-01"
+      },
+      "avgOfferedHourlyWage": {
+        "value": 45,
+        "period": "2026-04"
+      },
+      "outlook": "Limited"
+    },
+    "BC": {
+      "wage": {
+        "low": 27.4,
+        "median": 47.18,
+        "high": 72.6,
+        "unit": "hour",
+        "period": "2024-2025"
+      },
+      "postingsByMonth": [
+        9,
+        7,
+        8
+      ],
+      "vacancies": {
+        "value": 150,
+        "period": "2026-04"
+      },
+      "avgOfferedHourlyWage": {
+        "value": 40.85,
+        "period": "2026-04"
+      },
+      "outlook": "Moderate"
+    },
+    "NU": {
+      "wage": {
+        "low": null,
+        "median": null,
+        "high": null,
+        "unit": "hour",
+        "period": "NA"
+      },
+      "postingsByMonth": [
+        0,
+        0,
+        0
+      ],
+      "vacancies": null,
+      "avgOfferedHourlyWage": {
+        "value": 53.45,
+        "period": "2023-10"
+      },
+      "outlook": "Undetermined"
+    },
+    "PE": {
+      "wage": null,
+      "postingsByMonth": [
+        0,
+        0,
+        0
+      ],
+      "vacancies": {
+        "value": 5,
+        "period": "2021-01"
+      },
+      "avgOfferedHourlyWage": {
+        "value": 30,
+        "period": "2021-01"
+      },
+      "outlook": "Good"
+    },
+    "NT": {
+      "wage": null,
+      "postingsByMonth": [
+        0,
+        0,
+        0
+      ],
+      "vacancies": {
+        "value": 0,
+        "period": "2023-10"
+      },
+      "avgOfferedHourlyWage": {
+        "value": 53.55,
+        "period": "2023-10"
+      },
+      "outlook": "Undetermined"
+    },
+    "YT": {
+      "wage": null,
+      "postingsByMonth": [
+        0,
+        0,
+        0
+      ],
+      "vacancies": null,
+      "avgOfferedHourlyWage": {
+        "value": 44.45,
+        "period": "2024-01"
+      },
+      "outlook": null
+    }
+  },
+  "sources": {
+    "wages": {
+      "name": "Job Bank Wages (ESDC), 2026 Wages",
+      "url": "https://open.canada.ca/data/en/dataset/adad580f-76b0-4502-bd05-20c125de9116",
+      "period": "2024-2025"
+    },
+    "postings": {
+      "name": "Job Postings Advertised on Canada's National Job Bank Website (ESDC)",
+      "url": "https://open.canada.ca/data/en/dataset/ea639e28-c0fc-48bf-b5dd-b8899bd43072",
+      "period": "2026-08 to 2026-10"
+    },
+    "outlooks": {
+      "name": "Job Bank 3-Year Employment Outlooks (ESDC), 2025-2027 Employment Outlooks - NOC 2021",
+      "url": "https://open.canada.ca/data/en/dataset/b0e112e9-cf53-4e79-8838-23cd98debe5b",
+      "period": "2025-2027"
+    },
+    "vacancies": {
+      "name": "Statistics Canada, Table 14-10-0444-01, Job vacancies and average offered hourly wage by occupation (unit group), quarterly, unadjusted",
+      "url": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1410044401",
+      "period": "2026 Q2"
+    }
+  },
+  "skipped": [],
+  "fetchedAt": "2026-11-28T18:02:18.717Z"
+}

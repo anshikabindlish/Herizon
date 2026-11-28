@@ -51,7 +51,16 @@ interface GenerateOptions<T> {
   schema: z.ZodType<T>;
   mock: () => T;
   temperature?: number;
+  /**
+   * For screens that wait on the reply (the app falls back to mock after 4 s): try the fast
+   * model first with a short per-attempt timeout, then the usual chain.
+   */
+  preferFast?: boolean;
 }
+
+/** Low-latency model for interactive replies. */
+export const FAST_MODEL = process.env.GEMINI_FAST_MODEL || 'gemini-3.5-flash-lite';
+const FAST_ATTEMPT_TIMEOUT_MS = 3_500;
 
 /**
  * Ask Gemini for JSON matching `schema`. Validates with zod. On a bad/invalid reply
@@ -68,7 +77,7 @@ export async function generateJson<T>(
   }
 
   const responseJsonSchema = toGeminiSchema(opts.schema);
-  const models = [MODEL, ...FALLBACK_MODELS];
+  const models = opts.preferFast ? [...new Set([FAST_MODEL, MODEL, ...FALLBACK_MODELS])] : [MODEL, ...FALLBACK_MODELS];
   let invalidReply: string | null = null; // set when the last reply parsed but failed validation
   let corrections = 0;
 
@@ -91,12 +100,15 @@ export async function generateJson<T>(
           responseMimeType: 'application/json',
           responseJsonSchema,
           temperature: opts.temperature ?? 0.6,
-          httpOptions: { timeout: ATTEMPT_TIMEOUT_MS },
+          // Gemini rejects request deadlines under 10 s, so a short wait is enforced with an abort signal.
+          // apiVersion is pinned: per-request httpOptions otherwise drop preview models to v1 (404).
+          httpOptions: { timeout: Math.max(ATTEMPT_TIMEOUT_MS, 10_000), apiVersion: 'v1beta' },
+          ...(opts.preferFast && model === FAST_MODEL ? { abortSignal: AbortSignal.timeout(FAST_ATTEMPT_TIMEOUT_MS) } : {}),
         },
       });
       const parsed = opts.schema.safeParse(parseJson(res.text ?? ''));
       if (parsed.success) {
-        if (model !== MODEL) console.warn(`[${opts.label}] served by fallback model ${model}`);
+        if (model !== MODEL && !(opts.preferFast && model === FAST_MODEL)) console.warn(`[${opts.label}] served by fallback model ${model}`);
         return { data: parsed.data, source: 'gemini', model };
       }
       invalidReply = z.prettifyError(parsed.error);
