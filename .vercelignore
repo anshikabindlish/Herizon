@@ -1,3 +1,3 @@
-# The web app only needs the Expo project. The Gemini server (server/) is deployed separately.
-server/
+# design/ is reference material only (never imported). Keep server/: the app imports shared
+# code and data from it (guardrails, Grace bank, market snapshots).
 design/
