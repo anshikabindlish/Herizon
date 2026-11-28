@@ -51,7 +51,7 @@ export function ProgressRing({ progress, big, small, caption, tone = 'gold' }: P
   }));
   const float = useAnimatedStyle(() => ({ transform: [{ translateY: -3 + sway.value * 6 }] }));
 
-  const [c0, c1] = tone === 'gold' ? [colors.goldLight, colors.rose] : [colors.rose, colors.gold];
+  const [c0, c1] = tone === 'gold' ? [colors.sun, colors.goldDeep] : [colors.rose, colors.gold];
 
   return (
     <View style={styles.wrap} accessibilityRole="progressbar" accessibilityLabel={`${big} ${small}`} accessibilityValue={{ min: 0, max: 100, now: Math.round(progress * 100) }}>
@@ -76,10 +76,10 @@ export function ProgressRing({ progress, big, small, caption, tone = 'gold' }: P
               </LinearGradient>
             </Defs>
             {/* depth: a darker copy offset below gives the ring thickness */}
-            <Circle cx={SIZE / 2} cy={SIZE / 2 + 7} r={R} stroke="rgba(10,5,14,0.6)" strokeWidth={STROKE} fill="none" />
-            <Circle cx={SIZE / 2} cy={SIZE / 2 + 3.5} r={R} stroke="rgba(201,162,116,0.35)" strokeWidth={STROKE} fill="none" />
+            <Circle cx={SIZE / 2} cy={SIZE / 2 + 7} r={R} stroke="rgba(12,9,24,0.65)" strokeWidth={STROKE} fill="none" />
+            <Circle cx={SIZE / 2} cy={SIZE / 2 + 3.5} r={R} stroke="rgba(222,127,79,0.35)" strokeWidth={STROKE} fill="none" />
             {/* track */}
-            <Circle cx={SIZE / 2} cy={SIZE / 2} r={R} stroke="rgba(246,238,247,0.10)" strokeWidth={STROKE} fill="none" />
+            <Circle cx={SIZE / 2} cy={SIZE / 2} r={R} stroke="rgba(244, 236, 230,0.10)" strokeWidth={STROKE} fill="none" />
             {/* progress */}
             <Circle
               cx={SIZE / 2}

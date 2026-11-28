@@ -8,3 +8,4 @@ export { Placeholder } from './Placeholder';
 export { PrimaryButton } from './PrimaryButton';
 export { Screen } from './Screen';
 export { SerifHeadline } from './SerifHeadline';
+export { parallaxX, parallaxY, useParallax } from './useParallax';

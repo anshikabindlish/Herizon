@@ -48,7 +48,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.glassBorder,
-    backgroundColor: 'rgba(20, 11, 28, 0.45)',
+    backgroundColor: 'rgba(18, 14, 34, 0.45)',
     paddingHorizontal: spacing.md,
   },
   dollar: { fontFamily: fonts.bodyMedium, color: colors.gold, fontSize: 16 },

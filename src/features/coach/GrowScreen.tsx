@@ -1,4 +1,5 @@
 /** Owner: Ishika. Grow tab: the Gap Coach. Sub-tabs: Today · My plan · Interview prep. */
+import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -7,7 +8,7 @@ import { useGapStatus } from '@/state/store';
 import { spacing } from '@/theme';
 
 import { MyPlan } from './components/MyPlan';
-import { InterviewPrep } from './components/InterviewPrep';
+import { GraceChat } from './grace/GraceChat';
 import { TodayTab } from './components/TodayTab';
 import { useCoachSync } from './useCoachSync';
 
@@ -21,7 +22,9 @@ const TABS: { id: Tab; label: string }[] = [
 export function GrowScreen() {
   const onBreak = useGapStatus() === 'onBreak';
   useCoachSync();
-  const [tab, setTab] = useState<Tab>('today');
+  // Deep link for other screens, e.g. Employer offers: /grow?tab=prep&offer=employer-a
+  const params = useLocalSearchParams<{ tab?: string; offer?: string }>();
+  const [tab, setTab] = useState<Tab>(params.tab === 'prep' || params.offer ? 'prep' : params.tab === 'plan' ? 'plan' : 'today');
 
   return (
     <Screen withTabBar>
@@ -37,7 +40,7 @@ export function GrowScreen() {
       </View>
       {tab === 'today' && <TodayTab onOpenPrep={() => setTab('prep')} />}
       {tab === 'plan' && <MyPlan />}
-      {tab === 'prep' && <InterviewPrep />}
+      {tab === 'prep' && <GraceChat initialOfferId={params.offer} />}
     </Screen>
   );
 }

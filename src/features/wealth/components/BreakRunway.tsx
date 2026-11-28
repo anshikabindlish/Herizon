@@ -60,11 +60,15 @@ export function BreakRunway() {
   const runway = breakRunwayMonths(inputs);
   const r = returnAtMonth(month, inputs, jobType);
 
+  // At least a month of expenses left = room to breathe; less than that = gently suggest an earlier month.
+  const earlier = Math.max(1, Math.floor(runway) - 1);
   const verdict = !Number.isFinite(runway)
     ? 'Your income on break covers your expenses, so your savings can rest too.'
-    : r.savingsAtReturn >= 0
+    : r.savingsAtReturn >= monthlyExpenses
       ? `Returning in month ${month} would leave about ${formatMoney(r.savingsAtReturn)}. There's room to go at your own pace.`
-      : `Your savings cover about ${formatMonths(runway)}. Returning by month ${Math.floor(runway)}, or a little income on break, keeps you comfortable. You have time to plan.`;
+      : r.savingsAtReturn >= 0
+        ? `Returning in month ${month} would use most of your savings. Returning around month ${earlier}, or a little income on break, leaves more breathing room.`
+        : `Your savings cover about ${formatMonths(runway)}. Returning around month ${earlier}, or a little income on break, keeps you comfortable. You have time to plan.`;
 
   return (
     <View style={styles.gap}>
@@ -150,7 +154,7 @@ const styles = StyleSheet.create({
     borderRadius: 9,
     borderWidth: 1,
     borderColor: colors.glassBorder,
-    backgroundColor: 'rgba(246, 238, 247, 0.04)',
+    backgroundColor: 'rgba(244, 236, 230, 0.04)',
     overflow: 'hidden',
     justifyContent: 'flex-end',
   },

@@ -4,6 +4,17 @@ import { z } from 'zod';
 import type { Part } from '@google/genai';
 import { generateJson } from '../lib/gemini.js';
 import { GapStatus, Activities, gapContext, send, badRequest, asyncRoute } from '../lib/common.js';
+import {
+
+  OVERWHELM,
+  focusFrom,
+  lastQuestion,
+  mockGrace,
+  pickNextQuestion,
+  questionsFor,
+  starHint,
+  type GraceRequest,
+} from '../lib/graceBank.js';
 
 export const coach = Router();
 
@@ -181,3 +192,155 @@ coach.post(
     send(res, result);
   }),
 );
+
+/* ---------- POST /api/coach/session (Grace) ---------- */
+
+const SessionRequest = z.object({
+  mode: z.enum(['gapStory', 'behavioral', 'technical', 'sprint']),
+  role: z.string().trim().min(1).max(120),
+  company: z.string().trim().max(80).optional(),
+  // Offers only ever come from demo data as "Employer A/B/C"; anything else is dropped.
+  offer: z
+    .object({ employer: z.string().trim().max(40), matches: z.array(z.string().max(120)).max(8).optional() })
+    .optional()
+    .transform((o) => (o && /^Employer [A-Z]$/.test(o.employer) ? o : undefined)),
+  history: z
+    .array(z.object({ role: z.enum(['grace', 'user']), text: z.string().max(4000) }))
+    .max(40)
+    .default([]),
+  answer: z.string().trim().max(6000).optional(),
+  gapStatus: GapStatus,
+  weakSpots: z.array(z.string().max(80)).max(10).default([]),
+  breakActivities: Activities,
+  name: z.string().trim().max(40).optional(),
+});
+
+const GraceFeedbackSchema = z.object({
+  strengths: z.array(z.string().min(1)).length(2),
+  tryThis: z.array(z.string().min(1)).length(1),
+  score: z.number().int().min(0).max(100),
+  weakSpots: z.array(z.string().min(1)).max(3),
+});
+
+const graceSchema = (answered: boolean, ids: [string, ...string[]]) =>
+  z
+    .object({
+      message: z.string().min(1),
+      question: z.string().min(1),
+      questionId: z.enum(ids),
+      feedback: answered ? GraceFeedbackSchema : GraceFeedbackSchema.optional(),
+      supportLine: z.string().min(1).optional(),
+      focusNext: z.string().min(1).optional(),
+    })
+    .refine((r) => !answered || !!r.focusNext, { message: 'focusNext is required after an answer', path: ['focusNext'] });
+
+/** Drop any sentence that mentions the company without addressing her: Grace never states facts about a company. */
+function noCompanyFacts(text: string, company?: string): string {
+  if (!company) return text;
+  const name = company.toLowerCase();
+  return text
+    .split(/(?<=[.!?])\s+/)
+    .filter((s) => !s.toLowerCase().includes(name) || /\b(you|your)\b/i.test(s) || s.trim().endsWith('?'))
+    .join(' ');
+}
+
+coach.post(
+  '/session',
+  asyncRoute(async (req, res) => {
+    const parsed = SessionRequest.safeParse(req.body);
+    if (!parsed.success) return badRequest(res, parsed.error);
+    const body = parsed.data as GraceRequest & { answer?: string };
+    const answered = !!body.answer;
+
+    // The bank suggests the next question (weak spots first); Gemini may adapt its wording.
+    const historyWithAnswer = answered ? [...body.history, { role: 'user' as const, text: body.answer! }] : body.history;
+    const suggested = pickNextQuestion({ ...body, history: historyWithAnswer });
+    const pool = questionsFor(body);
+    const ids = [...new Set(pool.map((q) => q.id))] as [string, ...string[]];
+    const asking = lastQuestion(body);
+    const draft = body.gapStatus === 'onBreak';
+
+    const system = [
+      `You are Grace, a warm, expert interview coach in HERIZON, an app for women returning to work after a career break. You are an AI coach and never pretend otherwise.`,
+      gapContext(body.gapStatus),
+      draft ? 'Frame everything as an EARLY DRAFT for later, never as a test.' : 'This is practice for real upcoming interviews.',
+      `Her target role: ${body.role}.`,
+      body.company
+        ? `She typed the company "${body.company}". NEVER state any fact about this company (products, size, culture, news, values, interview process). You may only use its name inside questions to her or suggestions for her own research.`
+        : 'No company given: do not name or invent any employer.',
+      body.offer ? `She is viewing a pitch from "${body.offer.employer}" (a placeholder name). Her terms: ${(body.offer.matches ?? []).join('; ') || '(not given)'}. Never invent details about that employer.` : '',
+      'Never use real company names.',
+      'Be warm, specific and never harsh. Never criticise the career break itself.',
+      'Strengths must be things she genuinely did well. Never praise self-deprecating words (e.g. "just a mom"); gently reframe those in tryThis instead.',
+      'Only list a weakSpot if the answer actually showed that gap.',
+      answered
+        ? `She just answered: "${asking?.text ?? 'your last question'}". Give feedback: exactly 2 strengths that quote or reference HER words, exactly 1 concrete thing to try, an honest score 0-100 (60 = solid first attempt, 80+ = interview-ready), and 0-3 short weakSpots labels (reuse these labels when they fit: ${pool.map((q) => q.weakSpot).join('; ')}).`
+        : 'This is the start of the session: greet her in one sentence and ask the first question.',
+      `Next question: use this suggestion unless a recent weak spot needs something else: [${suggested.id}] "${suggested.text}". questionId must be one of: ${ids.join(', ')}. You may adapt the wording to her role, but keep the same topic.`,
+      `Recent weak spots to prioritise: ${body.weakSpots.join('; ') || '(none)'}.`,
+      'For behavioural questions do not write the STAR hint; the app adds one from her own break activities.',
+      'message: 1-3 sentences. After an answer, say briefly what you will focus on next. focusNext: a short label for that focus.',
+      'supportLine: ONLY if she sounds overwhelmed or the answer was clearly hard (score under 50). One gentle sentence. Otherwise omit.',
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+    const convo = body.history
+      .slice(-12)
+      .map((h) => `${h.role === 'grace' ? 'Grace' : 'Her'}: ${h.text}`)
+      .join('\n');
+
+    const result = await generateJson({
+      label: 'coach/session',
+      system,
+      parts: [
+        {
+          text: `Mode: ${body.mode}\nHer break activities: ${body.breakActivities.join('; ') || '(none given)'}\n\nConversation so far:\n${convo || '(none)'}${answered ? `\n\nHer answer:\n${body.answer}` : ''}`,
+        },
+      ],
+      schema: graceSchema(answered, ids),
+      mock: () => {
+        const m = mockGrace(body);
+        return {
+          message: m.message,
+          question: m.question ?? suggested.text,
+          questionId: m.questionId ?? suggested.id,
+          feedback: m.feedback,
+          supportLine: m.supportLine,
+          focusNext: m.focusNext,
+        };
+      },
+      temperature: 0.7,
+    });
+
+    const r = result.data;
+    const q = pool.find((p) => p.id === r.questionId) ?? suggested;
+    const hard = (r.feedback && r.feedback.score < 50) || (body.answer && OVERWHELM.test(body.answer));
+    send(res, {
+      ...result,
+      data: {
+        message: noCompanyFacts(r.message, body.company) || 'Thank you. Let us keep going.',
+        // Questions with a code snippet keep their exact wording so the question and the code always match.
+        question: q.code ? q.text : noCompanyFacts(r.question, body.company) || q.text,
+        questionId: q.id,
+        starHint: starHint(q, body.breakActivities),
+        code: q.code,
+        skillId: q.skillId,
+        ...(r.feedback
+          ? {
+              feedback: {
+                ...r.feedback,
+                // A strong answer (80+) doesn't keep the topic it just got right as a weak spot.
+                weakSpots: r.feedback.weakSpots.filter((w) => !(r.feedback!.score >= 80 && w === asking?.weakSpot)).slice(0, 3),
+              },
+            }
+          : {}),
+        ...(answered ? { focusNext: r.focusNext ?? focusFrom(r.feedback?.weakSpots ?? [], body.mode) } : {}),
+        ...(r.supportLine || hard
+          ? { supportLine: r.supportLine ?? "That one was hard, and it's okay to find it hard. Every rep makes the next one easier." }
+          : {}),
+      },
+    });
+  }),
+);
+

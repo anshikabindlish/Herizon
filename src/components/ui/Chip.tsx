@@ -43,7 +43,7 @@ const styles = StyleSheet.create({
   },
   selected: {
     borderColor: colors.gold,
-    backgroundColor: 'rgba(232, 201, 160, 0.16)',
+    backgroundColor: 'rgba(245, 168, 119, 0.16)',
   },
   label: { fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.muted },
   labelSelected: { color: colors.goldLight },
