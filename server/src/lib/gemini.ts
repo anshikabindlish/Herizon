@@ -16,7 +16,7 @@ function isCapacityError(err: unknown): boolean {
 }
 
 let client: GoogleGenAI | null = null;
-function getClient(): GoogleGenAI | null {
+export function getClient(): GoogleGenAI | null {
   if (!process.env.GEMINI_API_KEY) return null;
   client ??= new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
   return client;

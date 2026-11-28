@@ -1,3 +1,4 @@
 # Market data: raw open-data downloads are big (re-fetch with scripts/fetch-market-data.ts).
 # data/market/roles/*.json is small and committed so the API works offline.
 data/market/raw/
+data/market/signals-cache/
