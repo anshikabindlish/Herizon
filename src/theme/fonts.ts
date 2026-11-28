@@ -1,18 +1,20 @@
 import { useFonts } from 'expo-font';
+import { Fraunces_300Light, Fraunces_400Regular, Fraunces_400Regular_Italic } from '@expo-google-fonts/fraunces';
 import {
-  InstrumentSerif_400Regular,
-  InstrumentSerif_400Regular_Italic,
-} from '@expo-google-fonts/instrument-serif';
-import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold } from '@expo-google-fonts/inter';
+  PlusJakartaSans_400Regular,
+  PlusJakartaSans_500Medium,
+  PlusJakartaSans_600SemiBold,
+} from '@expo-google-fonts/plus-jakarta-sans';
 
-/** Loads Instrument Serif (headlines) + Inter (body). Returns true once ready (or on error, so the app never blocks). */
+/** Loads Fraunces (headlines, italic accent) + Plus Jakarta Sans (body). True once ready, or on error so the app never blocks. */
 export function useAppFonts(): boolean {
   const [loaded, error] = useFonts({
-    InstrumentSerif_400Regular,
-    InstrumentSerif_400Regular_Italic,
-    Inter_400Regular,
-    Inter_500Medium,
-    Inter_600SemiBold,
+    Fraunces_300Light,
+    Fraunces_400Regular,
+    Fraunces_400Regular_Italic,
+    PlusJakartaSans_400Regular,
+    PlusJakartaSans_500Medium,
+    PlusJakartaSans_600SemiBold,
   });
   return loaded || !!error;
 }

@@ -123,7 +123,7 @@ function ReticleRing({ pulse, phase, size }: { pulse: SharedValue<number>; phase
 
 const CELL = 46;
 /** Where the reticle sits on the floor plane (0 = far edge, 1 = near edge). */
-const RETICLE_AT = 0.57;
+const RETICLE_AT = 0.82;
 
 /** AR floor: a grid plane in perspective, gliding towards the viewer and tilting with the device. */
 function ArFloor({ W, H }: { W: number; H: number }) {
@@ -135,16 +135,20 @@ function ArFloor({ W, H }: { W: number; H: number }) {
   const ph = H * 1.4;
   const cols = Math.ceil(pw / CELL);
   const rows = Math.ceil(ph / CELL) + 1;
-  const reticle = Math.min(W, 420) * 0.36;
+  const reticle = Math.min(W, 420) * 0.5;
 
+  // The plane pivots on its bottom edge and tilts *away* from the viewer, so every part of it stays
+  // behind the screen's content (on iOS, 3D layers that come towards the viewer cut through siblings).
+  // Horizon height above the bottom edge ≈ perspective × cot(tilt) ≈ 800 × cot 68° ≈ 320px.
   const plane = useAnimatedStyle(() => ({
-    transform: [{ perspective: 380 }, { rotateX: `${71 + y.value * 4}deg` }, { rotateZ: `${x.value * 5}deg` }],
+    transformOrigin: 'bottom',
+    transform: [{ perspective: 800 }, { rotateX: `${68 + y.value * 3}deg` }, { rotateZ: `${x.value * 4}deg` }],
   }));
   const grid = useAnimatedStyle(() => ({ transform: [{ translateY: glide.value * CELL }] }));
 
   return (
     <View pointerEvents="none" style={[styles.floorWrap, { height: floorH }]}>
-      <Animated.View style={[{ position: 'absolute', left: -W, top: -H * 0.42, width: pw, height: ph }, plane]}>
+      <Animated.View style={[{ position: 'absolute', left: -W, bottom: 0, width: pw, height: ph }, plane]}>
         <Animated.View style={[{ position: 'absolute', left: 0, top: -CELL, width: pw, height: ph + CELL }, grid]}>
           <Svg width={pw} height={ph + CELL}>
             <Defs>
