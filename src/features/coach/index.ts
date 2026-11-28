@@ -6,3 +6,5 @@ export * from './planEngine';
 export * from './progress';
 export { getProgress, useProgressStore, useProgressHydrated, useSkills, useStreak } from './progressStore';
 export { useCoachSync } from './useCoachSync';
+export { GraceChat } from './grace/GraceChat';
+export { recorder, type Recorder, type RecordedAudio } from './recorder';
