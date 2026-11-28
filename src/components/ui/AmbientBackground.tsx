@@ -8,7 +8,7 @@
  */
 import { LinearGradient as ExpoLinearGradient } from 'expo-linear-gradient';
 import { useEffect, useId, useMemo } from 'react';
-import { StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Platform, StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated, {
   cancelAnimation,
   Easing,
@@ -145,6 +145,15 @@ function ReticleRing({ clock, phase, size }: { clock: SharedValue<number>; phase
   );
 }
 
+/**
+ * Web uses a lighter build of the same scene. Large animated layers become huge GPU textures on
+ * big high-DPI screens (a 3x-wide floor plane was ~8800px wide on a Retina Mac), and when Chrome
+ * runs out of GPU memory it drops tiles: whole layers flash blank. On web the glows and faint
+ * stars are drawn into one static layer, the floor plane is much smaller, and there are two mote
+ * layers instead of three. Phones keep the full version.
+ */
+const LITE = Platform.OS === 'web';
+
 const CELL = 46;
 const GLIDE_S = 3; // one grid cell every 3 s
 const PULSE_S = 2.4; // reticle ring pulse
@@ -156,8 +165,8 @@ function ArFloor({ W, H }: { W: number; H: number }) {
   const { x, y } = useParallax();
   const clock = useSceneClock();
   const floorH = H * 0.42;
-  const pw = W * 3;
-  const ph = H * 1.4;
+  const pw = LITE ? W * 1.4 : W * 3;
+  const ph = LITE ? H * 1.2 : H * 1.4;
   const cols = Math.ceil(pw / CELL);
   const rows = Math.ceil(ph / CELL) + 1;
   const reticle = Math.min(W, 420) * 0.5;
@@ -173,7 +182,7 @@ function ArFloor({ W, H }: { W: number; H: number }) {
 
   return (
     <View pointerEvents="none" style={[styles.floorWrap, { height: floorH }]}>
-      <Animated.View style={[{ position: 'absolute', left: -W, bottom: 0, width: pw, height: ph }, plane]}>
+      <Animated.View style={[{ position: 'absolute', left: (W - pw) / 2, bottom: 0, width: pw, height: ph }, plane]}>
         <Animated.View style={[{ position: 'absolute', left: 0, top: -CELL, width: pw, height: ph + CELL }, grid]}>
           <Svg width={pw} height={ph + CELL}>
             <Defs>
@@ -215,21 +224,67 @@ function ArFloor({ W, H }: { W: number; H: number }) {
   );
 }
 
+/** Web: the three glows and the faint far stars as one static layer (no per-frame compositing). */
+function StaticGlows({ W, H, s }: { W: number; H: number; s: number }) {
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
+  const stars = useMemo(() => {
+    const r = rng(3);
+    return Array.from({ length: 36 }, () => ({ x: r() * W, y: r() * H, s: 0.5 + r() * 0.6, o: 0.25 + r() * 0.6 }));
+  }, [W, H]);
+  const glows = [
+    { c: colors.plum, size: s * 1.15, top: -s * 0.45, left: -s * 0.45, o: 0.6 },
+    { c: colors.sunGlow, size: s * 1.0, top: H * 0.28, left: s * 0.35, o: 0.35 },
+    { c: colors.roseGlow, size: s * 0.8, top: H * 0.08, left: s * 0.5, o: 0.25 },
+  ];
+  return (
+    <Svg width={W} height={H} style={StyleSheet.absoluteFill} pointerEvents="none">
+      <Defs>
+        {glows.map((g, i) => (
+          <RadialGradient key={i} id={`sg${i}${uid}`} cx="50%" cy="50%" r="50%">
+            <Stop offset="0" stopColor={g.c} stopOpacity={0.85 * g.o} />
+            <Stop offset="0.45" stopColor={g.c} stopOpacity={0.3 * g.o} />
+            <Stop offset="1" stopColor={g.c} stopOpacity={0} />
+          </RadialGradient>
+        ))}
+      </Defs>
+      {glows.map((g, i) => (
+        <Rect key={i} x={g.left} y={g.top} width={g.size} height={g.size} fill={`url(#sg${i}${uid})`} />
+      ))}
+      {stars.map((p, i) => (
+        <Circle key={`s${i}`} cx={p.x} cy={p.y} r={p.s} fill={colors.muted} opacity={p.o} />
+      ))}
+    </Svg>
+  );
+}
+
 /** Dusk background with depth motes and an AR floor. Place first inside a screen. */
-export function AmbientBackground() {
+export function AmbientBackground({ plain = false }: { plain?: boolean }) {
   const { width: W, height: H } = useWindowDimensions();
   const s = Math.max(W, 390);
+  if (plain) {
+    return (
+      <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.bg]}>
+        <ExpoLinearGradient colors={[colors.skyTop, colors.skyMid, colors.bg]} locations={[0, 0.55, 1]} style={StyleSheet.absoluteFill} />
+        <StaticGlows W={W} H={H} s={s} />
+      </View>
+    );
+  }
   return (
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.bg]}>
       <ExpoLinearGradient colors={[colors.skyTop, colors.skyMid, colors.bg]} locations={[0, 0.55, 1]} style={StyleSheet.absoluteFill} />
 
-      <Depth depth={3}>
-        <Glow color={colors.plum} size={s * 1.15} top={-s * 0.45} left={-s * 0.45} dx={40} dy={30} period={30} opacity={0.6} />
-        <Glow color={colors.sunGlow} size={s * 1.0} top={H * 0.28} left={s * 0.35} dx={-45} dy={-35} period={40} opacity={0.35} />
-        <Glow color={colors.roseGlow} size={s * 0.8} top={H * 0.08} left={s * 0.5} dx={-30} dy={40} period={36} opacity={0.25} />
-      </Depth>
-
-      <Motes W={W} H={H} count={36} seed={3} size={[0.5, 1.1]} color={colors.muted} glow={false} period={90} depth={3} />
+      {LITE ? (
+        <StaticGlows W={W} H={H} s={s} />
+      ) : (
+        <>
+          <Depth depth={3}>
+            <Glow color={colors.plum} size={s * 1.15} top={-s * 0.45} left={-s * 0.45} dx={40} dy={30} period={30} opacity={0.6} />
+            <Glow color={colors.sunGlow} size={s * 1.0} top={H * 0.28} left={s * 0.35} dx={-45} dy={-35} period={40} opacity={0.35} />
+            <Glow color={colors.roseGlow} size={s * 0.8} top={H * 0.08} left={s * 0.5} dx={-30} dy={40} period={36} opacity={0.25} />
+          </Depth>
+          <Motes W={W} H={H} count={36} seed={3} size={[0.5, 1.1]} color={colors.muted} glow={false} period={90} depth={3} />
+        </>
+      )}
       <Motes W={W} H={H} count={18} seed={9} size={[1, 1.8]} color={colors.goldLight} glow period={60} depth={9} />
 
       <ArFloor W={W} H={H} />

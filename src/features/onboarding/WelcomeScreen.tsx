@@ -25,7 +25,7 @@ export function WelcomeScreen() {
   const markSize = Math.round(Math.min(width * 0.15, 88));
 
   return (
-    <Screen scroll={false} contentStyle={styles.content}>
+    <Screen scroll={false} contentStyle={styles.content} background="plain">
       <View style={styles.topBar}>
         <Pressable
           accessibilityRole="button"

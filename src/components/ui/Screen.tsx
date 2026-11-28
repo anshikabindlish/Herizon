@@ -11,14 +11,20 @@ interface Props {
   withTabBar?: boolean;
   scroll?: boolean;
   contentStyle?: StyleProp<ViewStyle>;
+  /**
+   * 'full' (default): glows, rising motes and the AR floor.
+   * 'plain': just the dusk gradient and glows, for screens that draw their own animated scene
+   * (e.g. Welcome), so two full scenes aren't animating on top of each other.
+   */
+  background?: 'full' | 'plain';
 }
 
 /** Standard screen shell: ambient background + safe area + optional scroll. */
-export function Screen({ children, withTabBar = false, scroll = true, contentStyle }: Props) {
+export function Screen({ children, withTabBar = false, scroll = true, contentStyle, background = 'full' }: Props) {
   const inner = [styles.content, withTabBar && { paddingBottom: TAB_BAR_SPACE }, contentStyle];
   return (
     <View style={styles.root}>
-      <AmbientBackground />
+      <AmbientBackground plain={background === 'plain'} />
       <SafeAreaView style={styles.root} edges={['top', 'left', 'right']}>
         {scroll ? (
           <ScrollView contentContainerStyle={inner} showsVerticalScrollIndicator={false}>
