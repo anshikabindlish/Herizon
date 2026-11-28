@@ -34,7 +34,8 @@
           "backgroundColor": "#140B1C"
         }
       ],
-      "expo-notifications"
+      "expo-notifications",
+      "expo-audio"
     ],
     "scheme": "herizon",
     "backgroundColor": "#140B1C"

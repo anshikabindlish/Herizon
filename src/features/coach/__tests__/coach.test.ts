@@ -17,7 +17,6 @@ import {
 } from '../planEngine';
 import { applyPracticeConfidence, applyRestDay, applySession, computeStreak, confidenceTrend, seedProgress } from '../progress';
 import { questionForToday, quizBankFor, shuffledOptions } from '../quizBank';
-import { recorder } from '../recorder';
 import { BANK, mockGrace, pickNextQuestion, scoreAnswer, starHint, type GraceRequest } from '../grace/bank';
 
 const MON = '2026-11-30';
@@ -176,11 +175,5 @@ describe('confidence trend', () => {
       expect.objectContaining({ practiceId: 'a', before: 2, after: 4 }),
       expect.objectContaining({ practiceId: 'b', before: 2, after: 4 }),
     ]);
-  });
-});
-
-describe('recorder', () => {
-  it('is not supported on phones yet, so the UI offers "Type it instead"', () => {
-    expect(recorder.isSupported()).toBe(false);
   });
 });
