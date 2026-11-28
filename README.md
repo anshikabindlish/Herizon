@@ -1,11 +1,54 @@
 # HERIZON
 
-*Your experience never expired.* A mobile-first app that helps women return to work after a career break.
-HerHacks 2026 · Ishika, Anshika, Reva.
+**Her + Horizon.** *Your experience never expired.*
 
-Expo SDK 58 · TypeScript · expo-router. **Read [AGENTS.md](./AGENTS.md) first.** It holds the folder ownership rules and the full product context.
+HERIZON is a mobile-first app that helps women return to work after a career break, whether for caregiving, health, relocation or anything else. It treats the break as experience, not a gap.
 
-## Run it
+Built at **HerHacks 2026, Waterloo** by Ishika, Anshika and Reva.
+
+## What it does
+
+1. **Finds the value in her experience**, including what she did during the break. Running a school budget, teaching a club or building a website for a friend all count.
+2. **Matches her to today's roles**, showing what she already has and what to refresh.
+3. **Supports her with AI companions** grounded in real, consented stories of women who've made the return. Every answer separates "from her story" from "general tip".
+4. **Shows the money side honestly**, using transparent formulas, never AI guesses.
+
+## Two modes, from the very first question
+
+Right after Welcome, HERIZON asks **"Where are you right now?"**
+
+* **"I've had a break and I'm ready to return"**: a 12-week return plan, roles to apply for now, a relaunched resume, and "Can I afford to come back?".
+* **"I'm on a break right now"**: a light stay-ready plan with no end date, roles to watch, a living resume that grows as she logs break skills, and her break runway.
+
+She can switch any time, and nothing she logged is lost.
+
+## The app
+
+| Pillar | Screens |
+|---|---|
+| **Get started** | Welcome · Experience intake · Goals & timeline |
+| **See your worth** | Professional DNA (a 3D helix of career + break skills) · MarketBridge roles · Resume relaunch |
+| **On your terms** | HerTerms profile: employers see an anonymous candidate and pitch why their offer fits her. No bidding. · Employer offers |
+| **HerCircle** | AI companions built on consented conversations · Companion chat with cited sources |
+| **HerWealth** | Return-to-work simulator · True take-home (including benefits that shrink as income rises) · Break runway · Money you might be missing |
+| **Keep momentum** | Home · Daily refresh · Gap story coach (practise "tell me about the gap in your resume") · Opportunities |
+
+### HERIZON for Employers
+
+The other side of HerTerms is a separate employer web app built on Base44. Employers browse anonymous candidates and write a pitch against each of her terms. A **Pitch coach** flags language that penalises career breaks and suggests break-positive wording. A **Trust desk** keeps hand-curated opportunities with verified sources, plus a registry of which stories are consented and how they may be used.
+
+## Principles
+
+* **Private by default, at her own pace.** No guilt language, and missed days quietly roll forward.
+* **Honest numbers.** Every money figure comes from a visible formula and is labelled as an estimate, not financial or tax advice. The app never decides benefit eligibility.
+* **Consent first.** Companions only use stories their owners agreed to share, and never invent their words.
+* **No fake data.** No real employer names and no invented statistics. The demo persona, Meera, is sample data.
+
+## Built with
+
+Expo (React Native + TypeScript + expo-router), running on phones through Expo Go and on the web. Gemini powers the AI features through a small server, so no keys ship in the app. Base44 powers the employer portal.
+
+## Run it locally
 
 ```bash
 npm install
@@ -19,65 +62,6 @@ cp .env.example .env
 npx expo start
 ```
 
-* Press **w** to open the web version (used for the demo), or scan the QR code with **Expo Go** (iOS: Camera app; Android: Expo Go app). Expo Go must support SDK 58, so update it from the store if it complains.
-* Phone can't connect (different Wi-Fi, campus network, VPN)? Use a tunnel:
+Press **w** for web or scan the QR code with Expo Go. If your phone can't connect, use `npx expo start --tunnel`. Run the tests with `npm test`.
 
-```bash
-npx expo start --tunnel
-```
-
-* Web only: `npm run web`. Typecheck before pushing: `npm run typecheck`.
-* Stuck on a stale state? Open **My terms → Settings → Reset demo** (Meera returning / Meera on break / First launch).
-
-## Environment variables (`.env`)
-
-| Variable | What | Default |
-|---|---|---|
-| `EXPO_PUBLIC_API_URL` | Our Gemini proxy server in `server/` | `http://localhost:8787` |
-| `EXPO_PUBLIC_BASE44_APP_ID` | Base44 "HERIZON for Employers" app id (from the Base44 editor URL) | empty, so Base44 calls use mock data |
-
-* On a **phone**, `localhost` is the phone itself. Use your laptop's LAN IP instead, e.g. `EXPO_PUBLIC_API_URL=http://192.168.1.20:8787` (or a tunnel URL for the server).
-* `EXPO_PUBLIC_*` values are baked in at bundle time. Restart `npx expo start` after editing `.env` (add `-c` to clear the cache if they don't update).
-* Never put secrets in `EXPO_PUBLIC_*` vars: they ship inside the app. The Gemini key lives only in `server/.env`. Both `.env` files are git-ignored.
-* Every network call falls back to mock data within 4 seconds, so the app works with neither value set.
-
-## Git workflow: one branch per person
-
-```bash
-git checkout main && git pull
-```
-
-```bash
-git checkout -b anshika   # or ishika / reva
-```
-
-Work only in your own folders (see AGENTS.md), commit small and often, then:
-
-```bash
-git pull origin main     # bring in teammates' work; should merge cleanly
-```
-
-```bash
-git push -u origin anshika
-```
-
-Open a PR into `main` and merge it. Repeat often (every hour or so), so nobody drifts far from `main`.
-Shared files (`src/theme`, `src/components/ui`, `src/state`, `src/data`, `src/config.ts`, shared layouts, `package.json`) change only through Anshika. Need a new dependency? Ask Anshika to add it with `npx expo install`.
-
-## Layout
-
-```
-app/                  routes (expo-router)
-  (tabs)/             Home · Grow · Circle · Wealth · My terms (floating glass tab bar)
-  onboarding/ chat/ worth/ settings/   full-screen routes (no tab bar)
-src/
-  theme/              tokens + fonts
-  components/ui/      GlassCard, Chip, PrimaryButton, SerifHeadline, AmbientBackground, Disclaimer, ModeBadge, Screen ...
-  state/              Zustand store (persisted)
-  data/meera.ts       demo persona
-  features/<x>/       feature code, one folder per owner area
-  lib/                base44 client, withFallback
-server/               Gemini proxy (Ishika)
-docs/                 (Reva)
-design/               original designs: read only, never import
-```
+Team conventions and the full product brief are in [AGENTS.md](./AGENTS.md).
