@@ -1,34 +1,44 @@
 /**
- * HERIZON design tokens: dark premium.
+ * HERIZON design tokens: dusk palette (deep indigo, peach, cream, lavender).
  * Shared file: changes go through Anshika.
+ *
+ * Token names are kept from the first theme so every screen recolours automatically:
+ * `gold*` is now the peach accent family, `rose` the soft on-break accent.
  */
 export const colors = {
-  bg: '#140B1C', // deep aubergine-black
-  text: '#F6EEF7',
-  muted: '#C9BBD6',
-  gold: '#E8C9A0', // champagne gold
-  goldDeep: '#C9A274',
-  goldLight: '#F7E6CF',
-  rose: '#F3A7BF',
-  // ambient glows
-  plum: '#7A2E77',
-  indigo: '#3B2E8C',
-  roseGlow: '#B4476F',
+  bg: '#1A1530', // dusk indigo (base)
+  bgDeep: '#120E22', // valley shadow
+  text: '#F4ECE6', // warm off-white
+  muted: '#B5A9C6', // lavender grey
+  // accents (sunset)
+  gold: '#F5A877', // peach: buttons, accent words, active states
+  goldDeep: '#DE7F4F', // ember
+  goldLight: '#FBE3CB', // pale sun / cream
+  rose: '#E9A1B4', // soft dusk rose (on-break accent)
+  // background gradient + ambient glows
+  skyTop: '#221B42',
+  skyMid: '#2E2350',
+  sun: '#FCE7D0', // pale cream highlight
+  sunGlow: '#F08A55', // warm peach glow
+  plum: '#6B4466',
+  indigo: '#3A2B5C',
+  roseGlow: '#C9708F',
   // frosted glass
-  glassFill: 'rgba(246, 238, 247, 0.06)',
-  glassFillStrong: 'rgba(246, 238, 247, 0.10)',
-  glassBorder: 'rgba(246, 238, 247, 0.14)',
+  glassFill: 'rgba(30, 23, 54, 0.55)',
+  glassFillStrong: 'rgba(36, 27, 64, 0.72)',
+  glassBorder: 'rgba(244, 236, 230, 0.12)',
+  pill: 'rgba(18, 14, 34, 0.72)', // dark pill buttons / nav
   // utility
-  onGold: '#2A1726', // text on champagne buttons
+  onGold: '#2A1A24', // text on peach buttons
   success: '#A8D5BA',
   danger: '#F28B82',
-  overlay: 'rgba(20, 11, 28, 0.6)',
+  overlay: 'rgba(18, 14, 34, 0.6)',
 } as const;
 
 export const radius = {
   sm: 10,
   md: 14,
-  card: 20, // standard card radius
+  card: 20,
   lg: 28,
   pill: 999,
 } as const;

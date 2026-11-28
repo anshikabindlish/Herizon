@@ -76,7 +76,7 @@ export function RoleCardView({ role, onBreak, selected, onSelect }: Props) {
 }
 
 const styles = StyleSheet.create({
-  card: { flexGrow: 1, borderColor: 'rgba(232, 201, 160, 0.25)' },
+  card: { flexGrow: 1, borderColor: 'rgba(245, 168, 119, 0.25)' },
   selected: { borderColor: colors.gold },
   head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   fit: { borderWidth: 1, borderRadius: radius.pill, paddingHorizontal: spacing.sm + 2, paddingVertical: 2 },
@@ -88,12 +88,12 @@ const styles = StyleSheet.create({
   body: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.text, marginTop: spacing.xs },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs + 2, marginTop: spacing.xs + 2 },
   chip: { borderRadius: radius.pill, borderWidth: 1, borderColor: colors.glassBorder, paddingHorizontal: spacing.sm + 2, paddingVertical: 4 },
-  chipRelevant: { backgroundColor: 'rgba(232, 201, 160, 0.14)', borderColor: 'rgba(232, 201, 160, 0.45)' },
+  chipRelevant: { backgroundColor: 'rgba(245, 168, 119, 0.14)', borderColor: 'rgba(245, 168, 119, 0.45)' },
   chipLearn: { borderStyle: 'dashed' },
   chipText: { fontFamily: fonts.body, fontSize: 13, color: colors.text },
   payRow: { flexDirection: 'row', alignItems: 'baseline', gap: spacing.sm },
   pay: { fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.muted },
-  keepWarm: { marginTop: spacing.md, borderRadius: radius.md, padding: spacing.md, backgroundColor: 'rgba(243, 167, 191, 0.08)', borderWidth: 1, borderColor: 'rgba(243, 167, 191, 0.3)' },
+  keepWarm: { marginTop: spacing.md, borderRadius: radius.md, padding: spacing.md, backgroundColor: 'rgba(233, 161, 180, 0.08)', borderWidth: 1, borderColor: 'rgba(233, 161, 180, 0.3)' },
   keepWarmLabel: { fontFamily: fonts.bodySemiBold, fontSize: 11, letterSpacing: 0.5, textTransform: 'uppercase', color: colors.rose },
   keepWarmText: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.text, marginTop: 2 },
   choose: { marginTop: spacing.lg, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.gold, paddingVertical: spacing.md, alignItems: 'center' },

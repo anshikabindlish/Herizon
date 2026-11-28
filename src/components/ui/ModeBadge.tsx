@@ -28,7 +28,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xs,
     borderRadius: radius.pill,
     borderWidth: 1,
-    backgroundColor: 'rgba(20, 11, 28, 0.4)',
+    backgroundColor: 'rgba(18, 14, 34, 0.4)',
   },
   dot: { width: 6, height: 6, borderRadius: 3 },
   label: { fontFamily: fonts.bodyMedium, fontSize: 12, letterSpacing: 0.3 },
