@@ -6,6 +6,8 @@
 export interface RoleMapping {
   title: string;
   slug: string;
+  /** The app's role id (src/data/meera.ts meeraRoles), accepted as an alias by /api/market/role. */
+  appId: string;
   noc: string;
   nocTitle: string;
   confidence: 'high' | 'medium' | 'low';
@@ -16,6 +18,7 @@ export const ROLES: RoleMapping[] = [
   {
     title: 'QA Automation Engineer',
     slug: 'qa-automation-engineer',
+    appId: 'qa-automation',
     noc: '22222',
     nocTitle: 'Information systems testing technicians',
     confidence: 'medium',
@@ -25,6 +28,7 @@ export const ROLES: RoleMapping[] = [
   {
     title: 'Technical Business Analyst',
     slug: 'technical-business-analyst',
+    appId: 'tech-ba',
     noc: '21221',
     nocTitle: 'Business systems specialists',
     confidence: 'high',
@@ -33,6 +37,7 @@ export const ROLES: RoleMapping[] = [
   {
     title: 'Engineering Project Coordinator',
     slug: 'engineering-project-coordinator',
+    appId: 'eng-project-coordinator',
     // A tech/software project coordinator (Meera is a returning QA/software engineer), not construction.
     noc: '21222',
     nocTitle: 'Information systems specialists',
@@ -44,9 +49,11 @@ export const ROLES: RoleMapping[] = [
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 
+/** Match by display title (any case/spacing), slug, or the app's role id (e.g. "qa-automation"). */
 export function findRole(title: string): RoleMapping | undefined {
   const t = norm(title);
-  return ROLES.find((r) => norm(r.title) === t || r.slug === title.toLowerCase());
+  const id = title.trim().toLowerCase();
+  return ROLES.find((r) => norm(r.title) === t || r.slug === id || r.appId === id);
 }
 
 export const PROVINCES: Record<string, string> = {
