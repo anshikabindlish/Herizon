@@ -1,0 +1,302 @@
+{
+  "title": "QA Automation Engineer",
+  "noc": "22222",
+  "nocTitle": "Information systems testing technicians",
+  "mappingConfidence": "medium",
+  "mappingEvidence": "Job Bank coded 3 of 5 postings titled QA/test automation/software tester (Aug-Oct 2026) as 22222; the others were 21231 and 21222. Few postings, so medium confidence.",
+  "postingMonths": [
+    "2026-08",
+    "2026-09",
+    "2026-10"
+  ],
+  "postingsHaveSkills": false,
+  "byProvince": {
+    "NAT": {
+      "wage": {
+        "low": 20,
+        "median": 35.77,
+        "high": 61.99,
+        "unit": "hour",
+        "period": "2024-2025"
+      },
+      "postingsByMonth": [
+        0,
+        0,
+        0
+      ],
+      "vacancies": {
+        "value": 180,
+        "period": "2026-04"
+      },
+      "avgOfferedHourlyWage": {
+        "value": 33.15,
+        "period": "2026-04"
+      },
+      "outlook": null
+    },
+    "NL": {
+      "wage": {
+        "low": null,
+        "median": null,
+        "high": null,
+        "unit": "hour",
+        "period": "NA"
+      },
+      "postingsByMonth": [
+        0,
+        0,
+        0
+      ],
+      "vacancies": {
+        "value": 0,
+        "period": "2024-07"
+      },
+      "avgOfferedHourlyWage": {
+        "value": 55.05,
+        "period": "2024-07"
+      },
+      "outlook": "Undetermined"
+    },
+    "NS": {
+      "wage": {
+        "low": 21.7,
+        "median": 35.1,
+        "high": 55.23,
+        "unit": "hour",
+        "period": "2024-2025"
+      },
+      "postingsByMonth": [
+        0,
+        0,
+        0
+      ],
+      "vacancies": {
+        "value": 20,
+        "period": "2020-10"
+      },
+      "avgOfferedHourlyWage": {
+        "value": 35.6,
+        "period": "2025-10"
+      },
+      "outlook": "Moderate"
+    },
+    "NB": {
+      "wage": {
+        "low": 19.23,
+        "median": 35.77,
+        "high": 63.1,
+        "unit": "hour",
+        "period": "2024-2025"
+      },
+      "postingsByMonth": [
+        0,
+        0,
+        0
+      ],
+      "vacancies": {
+        "value": 5,
+        "period": "2023-01"
+      },
+      "avgOfferedHourlyWage": {
+        "value": 42.75,
+        "period": "2025-10"
+      },
+      "outlook": "Moderate"
+    },
+    "QC": {
+      "wage": {
+        "low": 16.6,
+        "median": 24.72,
+        "high": 52.82,
+        "unit": "hour",
+        "period": "2024-2025"
+      },
+      "postingsByMonth": [
+        0,
+        0,
+        0
+      ],
+      "vacancies": {
+        "value": 30,
+        "period": "2026-04"
+      },
+      "avgOfferedHourlyWage": {
+        "value": 31.75,
+        "period": "2026-04"
+      },
+      "outlook": "Very limited"
+    },
+    "ON": {
+      "wage": {
+        "low": 24,
+        "median": 38.46,
+        "high": 61.99,
+        "unit": "hour",
+        "period": "2024-2025"
+      },
+      "postingsByMonth": [
+        0,
+        2,
+        5
+      ],
+      "vacancies": {
+        "value": 70,
+        "period": "2025-10"
+      },
+      "avgOfferedHourlyWage": {
+        "value": 33.2,
+        "period": "2026-04"
+      },
+      "outlook": "Limited"
+    },
+    "MB": {
+      "wage": {
+        "low": 22.25,
+        "median": 32.6,
+        "high": 53.55,
+        "unit": "hour",
+        "period": "2024-2025"
+      },
+      "postingsByMonth": [
+        0,
+        0,
+        0
+      ],
+      "vacancies": {
+        "value": 15,
+        "period": "2024-07"
+      },
+      "avgOfferedHourlyWage": {
+        "value": 39.5,
+        "period": "2024-10"
+      },
+      "outlook": "Moderate"
+    },
+    "SK": {
+      "wage": {
+        "low": 22.42,
+        "median": 35.72,
+        "high": 44.4,
+        "unit": "hour",
+        "period": "2024-2025"
+      },
+      "postingsByMonth": [
+        0,
+        0,
+        0
+      ],
+      "vacancies": null,
+      "avgOfferedHourlyWage": null,
+      "outlook": "Undetermined"
+    },
+    "AB": {
+      "wage": {
+        "low": 23.75,
+        "median": 37.08,
+        "high": 53.69,
+        "unit": "hour",
+        "period": "2024-2025"
+      },
+      "postingsByMonth": [
+        1,
+        1,
+        0
+      ],
+      "vacancies": {
+        "value": 15,
+        "period": "2026-04"
+      },
+      "avgOfferedHourlyWage": {
+        "value": 36.2,
+        "period": "2026-04"
+      },
+      "outlook": "Limited"
+    },
+    "BC": {
+      "wage": {
+        "low": 23.92,
+        "median": 40.87,
+        "high": 63.46,
+        "unit": "hour",
+        "period": "2024-2025"
+      },
+      "postingsByMonth": [
+        1,
+        1,
+        0
+      ],
+      "vacancies": {
+        "value": 15,
+        "period": "2026-01"
+      },
+      "avgOfferedHourlyWage": {
+        "value": 35.65,
+        "period": "2026-04"
+      },
+      "outlook": "Limited"
+    },
+    "NU": {
+      "wage": {
+        "low": null,
+        "median": null,
+        "high": null,
+        "unit": "hour",
+        "period": "NA"
+      },
+      "postingsByMonth": [
+        0,
+        0,
+        0
+      ],
+      "vacancies": null,
+      "avgOfferedHourlyWage": null,
+      "outlook": "Undetermined"
+    },
+    "PE": {
+      "wage": null,
+      "postingsByMonth": [
+        0,
+        0,
+        0
+      ],
+      "vacancies": null,
+      "avgOfferedHourlyWage": null,
+      "outlook": "Undetermined"
+    },
+    "NT": {
+      "wage": null,
+      "postingsByMonth": [
+        0,
+        0,
+        0
+      ],
+      "vacancies": null,
+      "avgOfferedHourlyWage": null,
+      "outlook": "Undetermined"
+    }
+  },
+  "sources": {
+    "wages": {
+      "name": "Job Bank Wages (ESDC), 2026 Wages",
+      "url": "https://open.canada.ca/data/en/dataset/adad580f-76b0-4502-bd05-20c125de9116",
+      "period": "2024-2025"
+    },
+    "postings": {
+      "name": "Job Postings Advertised on Canada's National Job Bank Website (ESDC)",
+      "url": "https://open.canada.ca/data/en/dataset/ea639e28-c0fc-48bf-b5dd-b8899bd43072",
+      "period": "2026-08 to 2026-10"
+    },
+    "outlooks": {
+      "name": "Job Bank 3-Year Employment Outlooks (ESDC), 2025-2027 Employment Outlooks - NOC 2021",
+      "url": "https://open.canada.ca/data/en/dataset/b0e112e9-cf53-4e79-8838-23cd98debe5b",
+      "period": "2025-2027"
+    },
+    "vacancies": {
+      "name": "Statistics Canada, Table 14-10-0444-01, Job vacancies and average offered hourly wage by occupation (unit group), quarterly, unadjusted",
+      "url": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1410044401",
+      "period": "2026 Q2"
+    }
+  },
+  "skipped": [],
+  "fetchedAt": "2026-11-28T18:02:18.717Z"
+}
