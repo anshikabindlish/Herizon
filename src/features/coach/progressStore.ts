@@ -11,6 +11,7 @@ import type { ProfileState } from '@/state/types';
 
 import { todayISO } from './dates';
 import {
+  applyPracticeConfidence,
   applyRestDay,
   applySession,
   emptyProgress,
@@ -32,6 +33,8 @@ export interface ProgressActions {
   setSprint: (sprint: Sprint | null) => void;
   /** Record tasks that quietly moved forward to `date`. */
   addRolledOver: (n: number, date?: string) => void;
+  /** End of a practice session with Grace: confidence after, and what she'll focus on next. */
+  finishPractice: (practiceId: string, confidenceAfter: number, nextFocus: string | null) => void;
 }
 
 export type ProgressStore = ProgressState & ProgressActions;
@@ -48,6 +51,8 @@ export const useProgressStore = create<ProgressStore>()(
       setSprint: (sprint) => set({ sprint }),
       addRolledOver: (n, date) =>
         set((s) => ({ rolledOver: s.rolledOver + Math.max(0, n), lastRollover: { date: date ?? todayISO(), count: Math.max(0, n) } })),
+      finishPractice: (practiceId, after, nextFocus) =>
+        set((s) => ({ ...applyPracticeConfidence(s, practiceId, after), graceNextFocus: nextFocus ?? s.graceNextFocus })),
     }),
     {
       name: 'herizon-coach-progress',
@@ -64,6 +69,7 @@ export const useProgressStore = create<ProgressStore>()(
         sprint: s.sprint,
         rolledOver: s.rolledOver,
         lastRollover: s.lastRollover,
+        graceNextFocus: s.graceNextFocus,
       }),
     },
   ),
@@ -71,7 +77,7 @@ export const useProgressStore = create<ProgressStore>()(
 
 /** Plain data snapshot (no actions), for the plan engine. */
 export const getProgress = (): ProgressState => {
-  const { logSession, markRestDay, seedFromProfile, setGapStoryDraft, setBestGapStory, setSprint, addRolledOver, ...data } =
+  const { logSession, markRestDay, seedFromProfile, setGapStoryDraft, setBestGapStory, setSprint, addRolledOver, finishPractice, ...data } =
     useProgressStore.getState();
   return data;
 };

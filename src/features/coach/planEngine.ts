@@ -567,6 +567,27 @@ export function todayNeedsRefresh(plan: PlanState, progress: ProgressState, date
   return sprintActiveOn(progress.sprint, date) !== (today[0]?.slot === 'sprint');
 }
 
+/**
+ * Re-pick today's unfinished tasks after practice (weak spots may have changed), keeping what
+ * she already ticked. Optionally marks the practice-rep slot done when the session covered it.
+ */
+export function refreshToday(
+  plan: PlanState,
+  progress: ProgressState,
+  date: string,
+  pace: StayReadyPace | null,
+  practised?: SessionType,
+): CoachTask[] {
+  const prev = asCoachTasks(plan.today).filter((t) => t.date === date);
+  const fresh = buildToday({ ...plan, today: [] }, progress, date, pace).today;
+  return fresh.map((t) => {
+    const kept = prev.find((p) => p.done && (p.id === t.id || (p.slot === t.slot && p.slot !== 'sprint')));
+    if (kept) return kept;
+    const repCovered = practised && t.slot === 'rep' && (t.kind === practised || (practised === 'sprint' && t.kind === 'sprint'));
+    return repCovered ? { ...t, done: true } : t;
+  });
+}
+
 // ---------- Whole plan ----------
 
 /** Does the stored plan still fit the profile, or does it need (re)building? */
