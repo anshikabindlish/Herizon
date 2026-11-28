@@ -1,7 +1,6 @@
 /**
- * Owner: Ishika. Interview prep tab: Interview Sprint ("I have an interview on [date] for [role]").
+ * Owner: Ishika. Interview Sprint ("I have an interview on [date] for [role]").
  * Company is optional and typed by her; the app never states facts about it.
- * Gap Story Coach and question practice arrive in part 3.
  */
 import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -29,7 +28,8 @@ function dayLabel(date: string, today = todayISO()) {
   return `${WEEKDAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`;
 }
 
-export function InterviewPrep() {
+/** Interview Sprint panel (used inside Grace's "Interview Sprint" choice). */
+export function SprintPanel() {
   const sprint = useProgressStore((s) => s.sprint);
   const today = todayISO();
   if (!sprint) return <SprintSetup />;
@@ -101,10 +101,6 @@ function SprintSetup() {
         />
       </GlassCard>
 
-      <GlassCard>
-        <SectionLabel>Coming next</SectionLabel>
-        <Text style={type.bodyMuted}>Gap Story Coach with feedback, STAR practice and technical questions.</Text>
-      </GlassCard>
     </View>
   );
 }
