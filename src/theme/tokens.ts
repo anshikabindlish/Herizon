@@ -55,13 +55,18 @@ export const spacing = {
   xxxl: 48,
 } as const;
 
-/** Font family names, as registered in src/theme/fonts.ts */
+/**
+ * Font family names, as registered in src/theme/fonts.ts.
+ * Headlines: Fraunces (soft serif) with its italic for the accent word. Body: Plus Jakarta Sans.
+ * Key names are kept from the first theme (`serif`, `body`, ...) so every screen picks the new fonts up.
+ */
 export const fonts = {
-  serif: 'InstrumentSerif_400Regular',
-  serifItalic: 'InstrumentSerif_400Regular_Italic',
-  body: 'Inter_400Regular',
-  bodyMedium: 'Inter_500Medium',
-  bodySemiBold: 'Inter_600SemiBold',
+  serif: 'Fraunces_300Light',
+  serifRegular: 'Fraunces_400Regular',
+  serifItalic: 'Fraunces_400Regular_Italic',
+  body: 'PlusJakartaSans_400Regular',
+  bodyMedium: 'PlusJakartaSans_500Medium',
+  bodySemiBold: 'PlusJakartaSans_600SemiBold',
 } as const;
 
 export const type = {

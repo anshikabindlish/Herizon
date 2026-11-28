@@ -40,10 +40,10 @@ Expo changes every SDK. Check the versioned docs (https://docs.expo.dev/versions
 * Every money screen shows `<Disclaimer />`. Every number comes from a transparent formula, not AI.
 * Demo data comes from `src/data/meera.ts` (`meeraProfile`, `meeraOnBreakProfile`, ...). Never invent statistics, employer names, pay figures or Dr. Neha's words.
 
-## Design update: dusk palette + AR depth (overrides the colours in the context block)
+## Design update: dusk palette, new fonts + AR depth (overrides the colours and fonts in the context block)
 
 * Colours (in `src/theme/tokens.ts`): dusk indigo background `#1A1530`, warm off-white text `#F4ECE6`, lavender muted `#B5A9C6`, **peach accent `#F5A877`** (token `colors.gold`), pale cream `#FBE3CB` (`colors.goldLight`), ember `#DE7F4F` (`colors.goldDeep`), soft rose `#E9A1B4` for on-break accents. Use tokens, never hex values or the old champagne `rgba(232, 201, 160, …)` tints.
-* Fonts are unchanged: Instrument Serif headlines with the italic accent word (now peach), Inter body.
+* Fonts: **Fraunces** headlines (light) with its italic for the accent word (peach), **Plus Jakarta Sans** body. Use `fonts.*` tokens, never font names directly.
 * Background: `<Screen>` / `<AmbientBackground>` draws drifting plum/peach/rose glows, light motes rising at three depths, and an AR floor (a perspective grid gliding towards you with a pulsing placement reticle). Every layer has depth and shifts with the pointer on web and with phone tilt (`useParallax`, expo-sensors). Keep important content off the bottom ~15% so the floor shows.
 
 ## Shared building blocks
