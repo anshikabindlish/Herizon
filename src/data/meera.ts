@@ -127,11 +127,18 @@ export const meeraWealth: WealthState = {
 
 export const meeraTerms: TermsState = {
   myTerms: {
-    targetRoles: ['QA Automation Engineer'],
+    // Kept identical to Candidate #A27 in the Base44 employer portal, so pitches line up term by term.
+    targetRoles: ['QA Automation Engineer', 'Technical Business Analyst'],
     pay: '[placeholder]',
-    hours: 'Part-time to start',
-    location: 'Hybrid',
-    mustHaves: [],
+    hours: 'Part-time to start, 24 h/week',
+    location: 'Toronto, ON',
+    mustHaves: [
+      'Hybrid, 3 days a week',
+      'Part-time for the first 3 months',
+      'Learning budget',
+      'Mentor in the first 90 days',
+      'Flexible hours around school pickup',
+    ],
     visibleToEmployers: true,
     hideNameUntilAccept: true,
   },

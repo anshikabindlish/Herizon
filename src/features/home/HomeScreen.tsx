@@ -26,7 +26,7 @@ import {
 
 const RETURNING_TILES: Tile[] = [
   { href: '/worth/roles', title: 'Roles', sub: 'Matched to your experience' },
-  { href: '/terms', title: 'Offers', sub: 'Employers pitch to your terms' },
+  { href: '/terms/offers', title: 'Offers', sub: 'Employers pitch to your terms' },
   { href: '/chat', title: 'Companion', sub: "Talk it through with Neha's story" },
   { href: '/home/opportunities', title: 'Opportunities', sub: 'Returnships, training, events' },
 ];

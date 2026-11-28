@@ -70,6 +70,7 @@ export default function SettingsScreen() {
             onValueChange={demoSwitch}
             trackColor={{ true: colors.rose, false: colors.gold }}
             thumbColor={colors.text}
+              {...({ activeThumbColor: colors.text } as object)}
             accessibilityLabel="Demo: switch mode"
           />
         </View>
