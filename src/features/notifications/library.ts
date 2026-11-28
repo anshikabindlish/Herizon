@@ -35,7 +35,7 @@ export const THREE_A_WEEK_DAYS = [1, 3, 5];
 export const DEEP_LINKS: Record<NotificationKind, string> = {
   refresh: '/grow',
   gapStory: '/grow',
-  offer: '/terms',
+  offer: '/terms/offers',
   moneyTip: '/wealth/benefits',
   keepWarm: '/grow',
   logActivity: '/home?log=1',
