@@ -88,6 +88,7 @@ export function NotificationSettings() {
               onValueChange={(paused) => setNotifications({ paused })}
               trackColor={{ true: colors.gold, false: 'rgba(246,238,247,0.2)' }}
               thumbColor={colors.text}
+              {...({ activeThumbColor: colors.text } as object)}
               accessibilityLabel="Pause notifications"
             />
           </View>
