@@ -2,6 +2,8 @@
 
 **Her + Horizon.** *Your experience never expired.*
 
+![HERIZON welcome screen: the HERIZON wordmark, a glowing lotus on the horizon and "Come back stronger, better and on your own terms."](assets/readme/welcome.png)
+
 HERIZON is a mobile-first app that helps women return to work after a career break, whether for caregiving, health, relocation or anything else. It treats the break as experience, not a gap.
 
 Built at **HerHacks 2026, Waterloo** by Ishika, Anshika and Reva.
